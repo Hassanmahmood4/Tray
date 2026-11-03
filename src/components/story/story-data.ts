@@ -15,8 +15,8 @@ export const HOW_STEPS = [
 
 /*
   Stage geometry in px, in the coordinates of the desktop slice (DESK) the panel
-  sits on. Every card is one element the size of the clipboard slot, centered on
-  it; poses move and scale it onto the list's thumbnails. The inner layer is
+  sits on. Every card is one element the size of a full screenshot (SLOT_LARGE);
+  it starts large and faded above the panel, and poses scale it down onto a list thumbnail. The inner layer is
   counter-scaled so a card shown in a thumbnail is center-cropped, not squashed.
 */
 export const STAGE = { w: DESK.w, h: DESK.h };
@@ -61,8 +61,6 @@ export function poseAt(r: Rect, extra: Partial<Pick<Pose, "rotate" | "opacity">>
 
 export const POSES = {
   above: poseAt(SLOT_LARGE, { dy: -70, opacity: 0 }),
-  large: poseAt(SLOT_LARGE),
-  crumpled: { ...poseAt({ x: 136, y: 360, w: 100, h: 70 }, { rotate: 24, opacity: 0 }) },
   // The list the "try it" panel opens on: C newest at the top, then B, then A.
   row0: poseAt(thumbRect(0)),
   row1: poseAt(thumbRect(1)),
@@ -74,6 +72,10 @@ export const CARDS = [
   { id: "b", kind: 2, label: "Screenshot B" },
   { id: "c", kind: 0, label: "Screenshot C" },
 ] as const;
+
+// Scroll progress at which each screenshot lands in the tray: the five older ones in quick
+// succession, then A, B and C. Eight in all, matching the demo's starting list.
+export const ARRIVALS = [0.04, 0.07, 0.1, 0.13, 0.16, 0.22, 0.29, 0.36];
 
 // The list rows top to bottom, with the ages the demo starts with.
 export const ROWS = [

@@ -2,12 +2,12 @@
 
 import { useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { CAPTIONS, HOW_STEPS, POSES, STAGE, type Pose } from "@/components/story/story-data";
+import { ARRIVALS, CAPTIONS, HOW_STEPS, POSES, STAGE, type Pose } from "@/components/story/story-data";
 import { P } from "@/components/panel/panel-theme";
 import { StoryStage } from "@/components/story/story-stage";
 import { NoteFace, StickyNotes, TILTS } from "@/components/story/sticky-note";
 import { TryPanel } from "@/components/try/try-panel";
-import { OLDER_ITEMS, useTrayDemo, type TrayDemo } from "@/components/try/use-tray-demo";
+import { useTrayDemo, type TrayDemo } from "@/components/try/use-tray-demo";
 
 // The desktop slice is drawn at app size (the panel is 340pt) and enlarged on desktop so it leads the section.
 const STAGE_SCALE = 1.2;
@@ -18,8 +18,8 @@ const PINNED_QUERY = "(min-width: 768px) and (prefers-reduced-motion: no-prefere
 
 // Scroll progress (0 to 1) where each caption begins.
 const STEP_AT = [0, 0.26, 0.54, 0.86];
-// Header count as the cards arrive in the panel, on top of the screenshots already in it.
-const countAt = (p: number) => OLDER_ITEMS.length + (p < 0.34 ? 0 : p < 0.43 ? 2 : 3);
+// Header count: how many screenshots have landed in the tray so far.
+const countAt = (p: number) => ARRIVALS.filter((t) => p >= t + 0.02).length;
 
 export function Story() {
   return (
@@ -51,7 +51,7 @@ function PinnedStory() {
   const scope = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
-  const [count, setCount] = useState(1);
+  const [count, setCount] = useState(0);
   const stepRef = useRef(0);
   const demo = useTrayDemo();
   const trying = step === 3;
@@ -63,7 +63,6 @@ function PinnedStory() {
         const q = gsap.utils.selector(scope);
         const card = (id: string) => q(`.js-card-${id}`);
         const inner = (id: string) => q(`.js-inner-${id}`);
-        const crease = (id: string) => q(`.js-crease-${id}`);
         const vars = (p: Pose) => ({ x: p.x, y: p.y, scaleX: p.scaleX, scaleY: p.scaleY, rotate: p.rotate, opacity: p.opacity });
 
         // Start state
@@ -71,13 +70,15 @@ function PinnedStory() {
           gsap.set(card(id), vars(POSES.above));
           gsap.set(inner(id), POSES.above.inner);
         }
-        gsap.set(q(".js-chrome"), { opacity: 0, scale: 0.97 });
         gsap.set(q(".js-how"), { opacity: 0 });
         gsap.set(q(".js-how-item"), { opacity: 0.3 });
-        // Rows start where they sit before C arrives: B and A one row higher, the older ones three.
-        gsap.set(q(".js-row-a, .js-row-b, .js-row-c"), { opacity: 0 });
-        gsap.set(q(".js-row-a, .js-row-b"), { y: -(P.rowH + P.rowGap) });
-        gsap.set(q(".js-older"), { y: -3 * (P.rowH + P.rowGap) });
+        // The panel starts open and empty. Rows sit at their final places inside .js-list;
+        // after the m-th arrival (0-based) the list is shifted up by (7 - m) rows, so the
+        // newest is always in the top row.
+        const ROW = P.rowH + P.rowGap;
+        const last = ARRIVALS.length - 1;
+        gsap.set(q(".js-list"), { y: -last * ROW });
+        gsap.set(q("[class*='js-arrive-']"), { opacity: 0 });
 
         const move = (tl: gsap.core.Timeline, id: string, pose: Pose, at: number, dur = 0.06) => {
           tl.to(card(id), { ...vars(pose), duration: dur }, at);
@@ -106,29 +107,20 @@ function PinnedStory() {
           },
         });
 
-        // 1. The clipboard only remembers one: A lands, B replaces it, A crumbles.
-        move(tl, "a", POSES.large, 0.03);
-        move(tl, "b", POSES.large, 0.13);
-        move(tl, "a", POSES.crumpled, 0.15, 0.08);
-        tl.to(crease("a"), { opacity: 0.45, duration: 0.05 }, 0.15);
-
-        // 2. Tray keeps them all: the panel opens on the screenshots already in it.
-        //    B and A (Tray kept it) go in at the top, then C arrives above them.
-        //    Each time, the rows below slide down to make room.
-        const ROW = P.rowH + P.rowGap;
-        tl.to(q(".js-clipboard"), { opacity: 0, duration: 0.04 }, 0.28);
-        tl.to(q(".js-chrome"), { opacity: 1, scale: 1, duration: 0.05 }, 0.29);
-        move(tl, "b", POSES.row0, 0.34);
-        move(tl, "a", POSES.row1, 0.34);
-        tl.to(crease("a"), { opacity: 0, duration: 0.05 }, 0.34);
-        tl.to(q(".js-older"), { y: -ROW, duration: 0.06 }, 0.34);
-        tl.to(q(".js-row-b"), { opacity: 1, duration: 0.03 }, 0.38);
-        tl.to(q(".js-row-a"), { opacity: 1, duration: 0.03 }, 0.38);
-        move(tl, "c", POSES.row0, 0.43);
-        move(tl, "b", POSES.row1, 0.43);
-        move(tl, "a", POSES.row2, 0.43);
-        tl.to(q(".js-row-b, .js-row-a, .js-older"), { y: 0, duration: 0.06 }, 0.43);
-        tl.to(q(".js-row-c"), { opacity: 1, duration: 0.03 }, 0.47);
+        // 1-2. Each screenshot drops into the top row and the list slides down to make room.
+        //      The older five land first in quick succession, then A, B and C arrive as cards.
+        const cardAt: Record<number, string> = { [last - 2]: "a", [last - 1]: "b", [last]: "c" };
+        const rowPose = [POSES.row0, POSES.row1, POSES.row2];
+        ARRIVALS.forEach((t, m) => {
+          if (m === 0) tl.to(q(".js-empty"), { opacity: 0, duration: 0.02 }, t);
+          tl.to(q(".js-list"), { y: (m - last) * ROW, duration: 0.03 }, t);
+          tl.to(q(`.js-arrive-${m}`), { opacity: 1, duration: 0.03 }, t + (cardAt[m] ? 0.04 : 0.01));
+          // Cards already in the list move down a row with it.
+          Object.entries(cardAt).forEach(([k, id]) => {
+            const row = m - Number(k);
+            if (row >= 0) move(tl, id, rowPose[row], t, row === 0 ? 0.06 : 0.03);
+          });
+        });
 
         // 3. Capture, collect, use: the three steps light up in turn.
         tl.to(q(".js-how"), { opacity: 1, duration: 0.03 }, 0.55);
@@ -232,7 +224,7 @@ function StaticStory() {
           {i < 2 && (
             <div style={{ width: STAGE.w * MOBILE_SCALE, height: STAGE.h * MOBILE_SCALE }} aria-hidden="true">
               <div className="origin-top-left" style={{ scale: MOBILE_SCALE }}>
-                <StoryStage frame={i === 0 ? 0 : 1} count={OLDER_ITEMS.length + 3} />
+                <StoryStage frame={i === 0 ? 0 : 1} count={i === 0 ? 0 : ARRIVALS.length} />
               </div>
             </div>
           )}
