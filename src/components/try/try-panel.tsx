@@ -21,8 +21,8 @@ import { CLEANUPS, LIMITS, type DemoItem, type TrayDemo } from "@/components/try
   - Hover or focus a row: it highlights and shows Pin, Copy and Delete.
     Delete or Backspace deletes, P pins, Cmd+C copies, Up and Down move between rows.
   - Mouse drag: a drag image of the thumbnail follows the pointer, as macOS
-    does; the row stays put, faded, with a faint outline. Dropping outside the
-    panel is a refused drop here, so it goes "poof".
+    does; the row stays put, faded, with a faint outline. Dropping shares a
+    copy, like dropping into Slack or Figma: the screenshot stays in Tray.
   - The list scrolls (trackpad, wheel, or Up and Down on a focused row). About
     five and a half rows show, so the cut-off row hints at more.
   - Swipe sideways (trackpad or touch): the row follows and fades; past the
@@ -34,8 +34,6 @@ import { CLEANUPS, LIMITS, type DemoItem, type TrayDemo } from "@/components/try
 
 const SPRING = { type: "spring", stiffness: 300, damping: 30 } as const;
 const SWIPE_OUT = 90;
-
-type Poof = { id: number; x: number; y: number };
 
 // Panel open: fade and scale 96% to 100% from the icon, contents rise 5pt, 20ms apart.
 // Close is quicker, with a slight scale down. The panel stays mounted so rows keep their state.
@@ -90,22 +88,12 @@ export function TryPanel({ demo, scale = 1, active = true }: { demo: TrayDemo; s
     setSettingsOpen(false);
     requestAnimationFrame(() => gearRef.current?.focus());
   };
-  const [poofs, setPoofs] = useState<Poof[]>([]);
-  const poofId = useRef(0);
   const [status, setStatus] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotionSafe();
 
-  const poofAt = (clientX: number, clientY: number) => {
-    const r = panelRef.current?.getBoundingClientRect();
-    if (!r) return;
-    const id = ++poofId.current;
-    // Relative to the desk, which is the positioned root.
-    setPoofs((p) => [...p, { id, x: (clientX - r.left) / scale + DESK.panelX, y: (clientY - r.top) / scale + DESK.panelY }]);
-    setTimeout(() => setPoofs((p) => p.filter((x) => x.id !== id)), 400);
-  };
-
   const onCopy = () => setStatus("Copied to the clipboard");
+  const onShare = () => setStatus("Dropped a copy. The screenshot stays in Tray.");
   const onDelete = (id: number, style: "fade" | "none") => {
     remove(id, { kind: style });
     setStatus("Screenshot deleted. Press Command Z to undo.");
@@ -250,7 +238,7 @@ export function TryPanel({ demo, scale = 1, active = true }: { demo: TrayDemo; s
                       exits={exits.current}
                       panelRef={panelRef}
                       onCopy={onCopy}
-                      onPoof={poofAt}
+                      onShare={onShare}
                       onDelete={(style) => onDelete(item.id, style)}
                       onTogglePin={() => onTogglePin(item)}
                     />
@@ -290,11 +278,6 @@ export function TryPanel({ demo, scale = 1, active = true }: { demo: TrayDemo; s
         )}
       </motion.div>
 
-      {/* Poof bursts sit outside the panel */}
-      {poofs.map((p) => (
-        <PoofBurst key={p.id} x={p.x} y={p.y} />
-      ))}
-
       <p className="sr-only" role="status" aria-live="polite">
         {status}
       </p>
@@ -313,7 +296,7 @@ function ListRow({
   onCopy,
   onDelete,
   onTogglePin,
-  onPoof,
+  onShare,
 }: {
   item: DemoItem;
   fresh: boolean;
@@ -325,7 +308,7 @@ function ListRow({
   onCopy: () => void;
   onDelete: (style: "fade" | "none") => void;
   onTogglePin: () => void;
-  onPoof: (x: number, y: number) => void;
+  onShare: () => void;
 }) {
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
@@ -435,17 +418,13 @@ function ListRow({
       else animate(x, 0, SPRING);
       return;
     }
+    // Dragging out shares a copy; nothing is deleted. The row comes back to full strength.
     setDragging(false);
     dragMode.current = false;
     const r = panelRef.current?.getBoundingClientRect();
     const outside = r && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
-    if (outside) {
-      onPoof(e.clientX, e.clientY);
-      fade.set(0);
-      onDelete("none");
-    } else {
-      settle();
-    }
+    if (outside) onShare();
+    settle();
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -666,30 +645,6 @@ function EmptyState({ reduced, open }: { reduced: boolean; open: boolean }) {
       <span className="rounded-full px-2.5 py-[3px] text-[11px]" style={{ color: T.sub, background: T.btnBg }}>
         ⌘ ⇧ 4
       </span>
-    </div>
-  );
-}
-
-function PoofBurst({ x, y }: { x: number; y: number }) {
-  const puffs = Array.from({ length: 8 }, (_, i) => {
-    const a = (i / 8) * Math.PI * 2;
-    return {
-      dx: Math.cos(a) * 30,
-      dy: Math.sin(a) * 30,
-      s: 0.6 + (i % 3) * 0.25,
-    };
-  });
-  return (
-    <div className="pointer-events-none absolute" style={{ left: x, top: y }} aria-hidden="true">
-      {puffs.map((p, i) => (
-        <motion.span
-          key={i}
-          className="absolute -top-2 -left-2 size-4 rounded-full bg-space-gray/50"
-          initial={{ x: 0, y: 0, scale: 0.4, opacity: 0.9 }}
-          animate={{ x: p.dx, y: p.dy, scale: p.s, opacity: 0 }}
-          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-        />
-      ))}
     </div>
   );
 }

@@ -44,10 +44,9 @@ When a user takes a screenshot to the clipboard (Cmd+Ctrl+Shift+4, or Cmd+Shift+
 ### Interactions
 - Hover a row: it highlights like a menu item and shows small buttons on its right: Pin, Copy and Delete. Up and Down move between rows; Delete removes, P pins, Cmd+C copies.
 - Click Copy: puts the image back on the clipboard. The copy icon briefly becomes a checkmark.
-- Drag a card out of the panel into any app (Slack, Figma, Mail, Finder): shares the image as a file or image. The screenshot stays in Tray.
-- Delete, three ways:
-  - Swipe a card sideways inside the panel (primary gesture).
-  - Drop a dragged card somewhere that refuses the drop (drag session ends with no operation): delete with a short "poof" animation. Dropping on the Desktop saves a file instead, which is expected.
+- Drag a row out of the panel into any app (Slack, Figma, Mail, Finder): shares the image as a file or image. Dragging never deletes: wherever the drop lands, the screenshot stays in Tray and no Undo bar appears.
+- Delete, two ways (plus Delete or Backspace on a focused row):
+  - Swipe a row sideways inside the panel (primary gesture).
   - The hover Delete button.
 - After any delete, show a "Screenshot deleted · Undo" bar at the bottom of the panel for about 5 seconds. Cmd+Z also undoes.
 - If the deleted screenshot is the one currently on the clipboard, clear the clipboard too.
@@ -83,9 +82,8 @@ All animations use springs, not linear timing, and stay under 0.4s. House spring
 - New screenshot while the panel is open (the signature animation): a new row slides in at the top and the rest move down one row. Its thumbnail carries a blue ring for about 2s.
 - Hover: lift plus fade-in of the Copy and Delete buttons.
 - Copy: checkmark replaces the copy icon for about 1s, and the card does a soft pulse (scale 0.97 and back).
-- Drag start: the system drag image (the thumbnail) follows the pointer; the row stays in place, faded, with a faint outline. A successful drop restores it.
+- Drag start: the system drag image (the thumbnail) follows the pointer; the row stays in place, faded, with a faint outline. When the drag ends, wherever it lands, the row returns to full strength.
 - Swipe delete: the card follows the pointer and fades; past the threshold it flies off, and the remaining cards close the gap with a spring.
-- Poof delete: short puff burst at the drop point, about 0.25s.
 - Undo bar: slides up from the bottom; on undo the card springs back into its place.
 - Clear All: cards fade out in sequence from last to first, about 30ms apart.
 - Empty state: outline tray icon with "Nothing here yet" and "Take a screenshot and it lands here.", the icon bobs once when the panel opens.
@@ -101,7 +99,7 @@ Polish the new-screenshot handoff and the swipe delete first; they matter most f
 5. Panel layout: header, the screenshot list, Undo row, empty state.
 6. Copy action and hover buttons.
 7. Drag out to other apps.
-8. Delete: hover button, swipe, poof drop, clipboard clearing, Undo bar and Cmd+Z.
+8. Delete: hover button, swipe, clipboard clearing, Undo bar and Cmd+Z.
 9. Animations from the list above.
 10. Settings: history limit, auto-cleanup, launch at login, clear all, pinning.
 11. Accessibility pass: VoiceOver labels on icon-only buttons, keyboard navigation in the panel, Reduce Motion.

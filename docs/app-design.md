@@ -30,8 +30,7 @@ Chosen layout: `Tray/design/previews/ListOption.png`.
 |---|---|
 | Hover or focus a row | Row highlights like a menu item; Pin, Copy and Delete appear on the right |
 | Copy (button or Cmd+C) | Image goes back on the clipboard; the icon turns into a checkmark for 1s |
-| Drag a row out | The system drag image follows the pointer; drop into any app to share the file |
-| Drop where the drop is refused | Delete with a short "poof" |
+| Drag a row out | The system drag image follows the pointer; drop into any app to share the file. The screenshot stays in Tray wherever the drop lands; dragging never deletes |
 | Swipe sideways | Row follows and fades; past the threshold it flies off and is deleted |
 | Delete or Backspace | Deletes the focused row |
 | P | Pins or unpins the focused row |
