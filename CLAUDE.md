@@ -74,7 +74,7 @@ Check text contrast (4.5:1 minimum) whenever text sits on Aluminum or Highlighte
 
 ### 4. Footer
 - A halftone illustration in space gray across the bottom edge: a landscape whose hills are piles of paper screenshots and trays, with a few cards drifting down. Pre-render it as an SVG or PNG. Only a subtle parallax on scroll.
-- Left: Tray logo, one-line description, "Built in Islamabad by Hassan Mahmood" linking to hassanmahmood.vercel.app.
+- Left: Tray logo and a one-line description.
 - Right: short link lists for Product (Download, GitHub, Changelog) and Legal (Privacy).
 - A live key-cap display of the shortcut (Cmd Ctrl Shift 4). If the visitor presses that combination on the page, the keys light up.
 - Small print: copyright line, and "macOS is a trademark of Apple Inc. Tray is not affiliated with Apple."

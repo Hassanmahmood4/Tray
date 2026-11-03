@@ -7,7 +7,7 @@ import Link from "next/link";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { TrayMark } from "@/components/tray-mark";
 import { ShortcutKeys } from "@/components/footer/shortcut-keys";
-import { DOWNLOAD_URL, GITHUB_URL, PORTFOLIO_URL } from "@/lib/site";
+import { DOWNLOAD_URL, GITHUB_URL } from "@/lib/site";
 import halftone from "../../../public/footer-halftone.png";
 
 const LINKS = [
@@ -54,12 +54,6 @@ export function SiteFooter() {
             <span className="font-wide text-lg leading-none">Tray</span>
           </Link>
           <p className="mt-4 text-space-gray">Keeps your recent screenshots in the Mac menu bar.</p>
-          <p className="mt-4 text-sm text-space-gray">
-            Built in Islamabad by{" "}
-            <a href={PORTFOLIO_URL} className="text-ink-blue underline underline-offset-4 hover:text-ink-blue-deep">
-              Hassan Mahmood
-            </a>
-          </p>
         </div>
 
         <div data-reveal>
