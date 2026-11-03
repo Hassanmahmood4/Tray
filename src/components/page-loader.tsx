@@ -19,7 +19,10 @@ const MIN_SHOWN_MS = 1800;
 const HANDOFF_MS = 520;
 const FAILSAFE_MS = 6000;
 
+// A refresh always starts at the top, on the hero: the browser's scroll memory is off and
+// any #section jump is dropped from the address before the page lays out.
 export const LOADER_SCRIPT = `(function(){var d=document.documentElement;d.classList.add("tray-loading");window.__trayShownAt=performance.now();
+try{if("scrollRestoration" in history)history.scrollRestoration="manual";if(location.hash)history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}window.scrollTo(0,0);
 setTimeout(function(){if(!window.__trayReady)d.classList.remove("tray-loading")},${FAILSAFE_MS})})()`;
 
 declare global {
@@ -32,6 +35,8 @@ declare global {
 export function PageLoader() {
   useEffect(() => {
     window.__trayReady = true;
+    // Again once the page is laid out, in case anything moved it.
+    window.scrollTo(0, 0);
     const root = document.documentElement;
     if (!root.classList.contains("tray-loading")) return;
 

@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={archivo.variable} suppressHydrationWarning>
       <body className="surface-aluminum min-h-dvh">
-        {/* Runs before anything renders: shows the loader */}
+        {/* Runs before anything renders: shows the loader and starts the page at the top */}
         <script dangerouslySetInnerHTML={{ __html: LOADER_SCRIPT }} />
         <PageLoader />
         <a
