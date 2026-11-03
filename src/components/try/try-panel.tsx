@@ -418,9 +418,11 @@ function ListRow({
       else animate(x, 0, SPRING);
       return;
     }
-    // Dragging out shares a copy; nothing is deleted. The row comes back to full strength.
+    // Dragging out shares a copy; nothing is deleted. The row comes back to full strength,
+    // highlighted only if the pointer is back over it.
     setDragging(false);
     dragMode.current = false;
+    setHover(!!rowRef.current?.contains(document.elementFromPoint(e.clientX, e.clientY)));
     const r = panelRef.current?.getBoundingClientRect();
     const outside = r && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
     if (outside) onShare();
@@ -447,7 +449,9 @@ function ListRow({
     }
   };
 
-  const active = hover || focus || dragging;
+  // Highlight and buttons: while the pointer is over the row, or when the keyboard brings
+  // focus to it. Never during a drag, and a mouse press alone doesn't keep them on.
+  const active = !dragging && (hover || focus);
   const time = relativeTime(item.takenAt, now);
   const shot = SHOTS[item.kind];
 
@@ -482,7 +486,7 @@ function ListRow({
         tabIndex={0}
         role="group"
         aria-label={`Screenshot, ${time}, ${shot.size}${item.pinned ? ", pinned" : ""}`}
-        className={`relative flex h-full cursor-grab touch-pan-y items-center gap-3 p-2 outline-offset-1 select-none active:cursor-grabbing ${dragging ? "[&>*]:opacity-40" : ""}`}
+        className={`relative flex h-full cursor-grab touch-pan-y items-center gap-3 p-2 outline-offset-1 select-none active:cursor-grabbing ${dragging ? "[&>*:not(:last-child)]:opacity-40" : ""}`}
         style={{
           x,
           scale: lift,
@@ -503,7 +507,7 @@ function ListRow({
         }}
         onHoverStart={() => setHover(true)}
         onHoverEnd={() => setHover(false)}
-        onFocus={() => setFocus(true)}
+        onFocus={(e) => setFocus(e.currentTarget.matches(":focus-visible"))}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocus(false);
         }}
