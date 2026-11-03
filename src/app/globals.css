@@ -161,3 +161,105 @@
   scrollbar-width: thin;
   scrollbar-color: var(--tray-track) transparent;
 }
+
+/*
+  The loader (see page-loader.tsx). Hidden unless <html> has .tray-loading,
+  which the inline script adds on every full page load. While it shows, the
+  hero's entrance waits so it plays after the hand-off.
+*/
+.tray-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease-out,
+    visibility 0s linear 0.2s;
+}
+.tray-loader-bg {
+  position: absolute;
+  inset: 0;
+}
+html.tray-loading .tray-loader,
+html.tray-handoff .tray-loader {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.2s ease-out;
+}
+html.tray-loading .enter,
+html.tray-loading .enter-line {
+  animation-play-state: paused;
+}
+/* While the loader's icon flies into the header, the real logo waits for it */
+html.tray-handoff [data-tray-logo] {
+  opacity: 0;
+}
+.tray-loader-icon {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  color: var(--color-ink);
+}
+.tray-loader-mark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* A small paper screenshot that drops into the tray */
+.tray-loader-paper {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 18px;
+  height: 13px;
+  margin-left: -9px;
+  border-radius: 2px;
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px rgb(36 38 42 / 0.18), 0 2px 4px rgb(36 38 42 / 0.15);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.tray-loading .tray-loader-paper {
+    animation: tray-paper-drop 0.9s cubic-bezier(0.55, 0, 0.75, 0.2) infinite;
+  }
+  /* The icon's drop-and-settle from the app: 2pt down as the paper lands, then back */
+  html.tray-loading .tray-loader-mark {
+    animation: tray-icon-settle 0.9s ease-out infinite;
+  }
+}
+@keyframes tray-paper-drop {
+  0% {
+    transform: translateY(-34px) rotate(-6deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(6px) rotate(0deg);
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes tray-icon-settle {
+  0%,
+  52% {
+    transform: translateY(0);
+  }
+  62% {
+    transform: translateY(3px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}

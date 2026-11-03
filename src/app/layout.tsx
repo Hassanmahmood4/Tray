@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/footer/site-footer";
+import { LOADER_SCRIPT, PageLoader } from "@/components/page-loader";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -18,8 +19,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={archivo.variable} suppressHydrationWarning>
       <body className="surface-aluminum min-h-dvh">
+        {/* Runs before anything renders: shows the loader */}
+        <script dangerouslySetInnerHTML={{ __html: LOADER_SCRIPT }} />
+        <PageLoader />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-paper focus:px-3 focus:py-2"

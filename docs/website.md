@@ -26,6 +26,16 @@ and `@gsap/react`, Framer Motion.
 | Scatter | `src/components/scatter/` | Feature cards burst across the page on scroll, then sweep back into the tray; closing Download block |
 | Footer | `src/components/footer/` | Halftone art (`public/footer-halftone.png`, made by `scripts/halftone_footer.py`), live shortcut keys |
 
+## Loader
+
+`src/components/page-loader.tsx`: on every full page load the Tray menu bar icon sits on
+the aluminum page catching paper screenshots, then flies into the header logo as the hero
+plays in. A tiny inline script at the top of `<body>` adds `tray-loading` to `<html>`
+before anything paints; the loader itself is CSS (`.tray-loader` in `globals.css`). It
+stays for two catches (about 1.8s), longer if the page is still loading, and a click or
+key press skips it. If the JavaScript never runs, the script clears it after 6 seconds.
+With reduced motion it is a plain fade.
+
 ## The Tray panel on the site
 
 Every panel (hero laptop, story, Try it) is drawn from shared pieces in

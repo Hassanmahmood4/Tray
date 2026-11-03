@@ -11,7 +11,7 @@ export function SiteHeader() {
       style={{ "--enter-delay": "0.05s" } as CSSProperties}
     >
       <Link href="/" className="flex items-center gap-2 text-ink" aria-label="Tray home">
-        <TrayMark className="size-6" />
+        <TrayMark className="size-6" data-tray-logo />
         <span className="font-wide text-lg leading-none">Tray</span>
       </Link>
       <nav className="flex items-center gap-5 text-sm">
