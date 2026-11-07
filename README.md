@@ -2,7 +2,7 @@
 
 Marketing site for Tray, a macOS menu bar app that keeps a stack of recent screenshots.
 
-This repository holds the specs, design files and documentation. The site's source code is not published here.
+This repository holds the site's source code (`src/`), along with its specs, design files and documentation.
 
 - Spec: `CLAUDE.md` (website) and `Tray/CLAUDE.md` (app)
 - Design context: `PRODUCT.md`
