@@ -42,3 +42,11 @@ next-env.d.ts
 
 # local browser test output
 .playwright-cli/
+
+# Xcode (app/)
+app/*.xcodeproj/
+app/Tray/Info.plist
+app/Tray/Tray.entitlements
+xcuserdata/
+DerivedData/
+.DS_Store

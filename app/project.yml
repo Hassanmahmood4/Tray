@@ -1,0 +1,36 @@
+name: Tray
+options:
+  bundleIdPrefix: com.hassanmahmood
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  Tray:
+    type: application
+    platform: macOS
+    sources:
+      - Tray
+    info:
+      path: Tray/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleDisplayName: Tray
+        NSHumanReadableCopyright: "Copyright 2026 Hassan Mahmood"
+    entitlements:
+      path: Tray/Tray.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hassanmahmood.Tray
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
