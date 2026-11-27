@@ -1,0 +1,14 @@
+import AppKit
+
+@main
+enum TrayMain {
+    @MainActor
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        // Menu bar only: no Dock icon, no main window (LSUIElement is also set in Info.plist).
+        app.setActivationPolicy(.accessory)
+        app.run()
+    }
+}

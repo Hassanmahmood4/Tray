@@ -42,3 +42,7 @@ next-env.d.ts
 
 # local browser test output
 .playwright-cli/
+
+# Tray macOS app
+/Tray/.build/
+/Tray/build/
