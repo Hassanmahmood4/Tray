@@ -1,0 +1,80 @@
+import AppKit
+import Combine
+import SwiftUI
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var settings: Settings!
+    private var store: Store!
+    private var watcher: ClipboardWatcher!
+    private var thumbnails: ThumbnailCache!
+    private var model: PanelModel!
+    private var status: StatusItemController!
+    private var panel: PanelController!
+
+    private var subscriptions = Set<AnyCancellable>()
+    private var cleanupTimer: Timer?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        settings = Settings()
+        store = Store(settings: settings)
+        watcher = ClipboardWatcher()
+        thumbnails = ThumbnailCache()
+        model = PanelModel(store: store, settings: settings, watcher: watcher, thumbnails: thumbnails)
+        status = StatusItemController()
+        panel = PanelController(model: model, store: store, settings: settings, thumbnails: thumbnails, status: status)
+
+        status.onToggle = { [weak self] in self?.panel.toggle() }
+        status.onSettings = { [weak self] in self?.panel.show(mode: .settings) }
+        status.onClearAll = { [weak self] in self?.model.clearAll() }
+
+        watcher.onCapture = { [weak self] capture in self?.handle(capture) }
+        watcher.start()
+
+        // @Published publishes before the new value is stored, so apply on the next turn.
+        settings.$historyLimit.dropFirst().removeDuplicates().sink { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                withAnimation(self.model.motion) { self.store.applyLimit() }
+            }
+        }.store(in: &subscriptions)
+        settings.$cleanup.dropFirst().removeDuplicates().sink { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                withAnimation(self.model.motion) { self.store.applyCleanup() }
+            }
+        }.store(in: &subscriptions)
+
+        let cleanup = Timer(timeInterval: 15 * 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.store.applyCleanup() }
+        }
+        cleanup.tolerance = 60
+        RunLoop.main.add(cleanup, forMode: .common)
+        cleanupTimer = cleanup
+
+        LaunchAtLogin.applyDefaultOnFirstLaunch()
+        settings.refreshLaunchAtLogin()
+
+        #if DEBUG
+        // Development aid: `open build/Tray.app --args -TrayOpenPanel list|settings`
+        if let mode = UserDefaults.standard.string(forKey: "TrayOpenPanel") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                self?.panel.show(mode: mode == "settings" ? .settings : .list)
+            }
+        }
+        #endif
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        model?.commitUndo()
+    }
+
+    private func handle(_ capture: Capture) {
+        var added: TrayItem?
+        withAnimation(model.motion) { added = store.add(capture) }
+        guard let item = added else { return }
+        thumbnails.prime(item.id, pngData: capture.pngData)
+        status.playDrop()
+        model.didCapture(item)
+    }
+}
