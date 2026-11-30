@@ -93,6 +93,12 @@ The footer art in `public/footer-halftone.png` is pre-rendered. To regenerate it
 python3 scripts/halftone_footer.py public/footer-halftone.png
 ```
 
+The favicon and touch icons in `src/app/` are made from the app icon. After changing the app icon, regenerate them:
+
+```sh
+python3 scripts/make_favicons.py
+```
+
 ### Build the app
 
 Needs the Xcode Command Line Tools (`xcode-select --install`); no Xcode project is required.
