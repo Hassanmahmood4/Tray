@@ -1,7 +1,7 @@
 # Tray app design
 
 How the Tray panel looks and behaves. The full spec, including detection, storage and
-build order, is in `Tray/CLAUDE.md`; the design canvas sources are in `Tray/design/`.
+build order, is in `Tray/CLAUDE.md`.
 
 ## The panel
 
@@ -14,7 +14,7 @@ build order, is in `Tray/CLAUDE.md`; the design canvas sources are in `Tray/desi
 
 ## Layout
 
-Chosen layout: `Tray/design/previews/ListOption.png`.
+Chosen layout: a list, one row per screenshot.
 
 1. Header: "Tray", a muted count ("8 screenshots"), a Clear button and the settings gear.
 2. A list, newest first. Each 64pt row has a 72 x 48pt center-cropped thumbnail, the time

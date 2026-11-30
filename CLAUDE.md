@@ -10,7 +10,6 @@ A small, single-page site: a hero, a scroll-driven story, a feature scatter, and
 - Make targeted edits to existing code instead of rewriting files.
 - No emojis in code comments, UI copy or docs.
 - Ask before adding any dependency not listed under "Stack".
-- References: `references/hero-reference.png` (layout mood for the hero) and `references/footer-reference.png` (halftone footer mood). Take the ideas, not their typography.
 
 ## Stack
 

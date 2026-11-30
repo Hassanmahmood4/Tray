@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
   it, with the thin double edge macOS draws around menus (dark outside, a light
   hairline inside). It follows the system appearance; the colors are CSS
   variables in globals.css, switched by prefers-color-scheme.
-  Layout: a list, from the app design (Tray/design/source/ListOption.dc.html).
+  Layout: a list, from the app design (docs/app-design.md).
 */
 const v = (name: string) => `var(--tray-${name})`;
 

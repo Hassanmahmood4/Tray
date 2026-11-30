@@ -14,7 +14,7 @@ import { CLEANUPS, LIMITS, type DemoItem, type TrayDemo } from "@/components/try
 
 /*
   The interactive Tray panel at the end of the story, on a piece of Mac desktop.
-  A native menu-style list (Tray/design/source/ListOption.dc.html): one row per
+  A native menu-style list (docs/app-design.md): one row per
   screenshot with a thumbnail, when it was taken and its pixel size.
 
   Gestures, as in the app:

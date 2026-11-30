@@ -35,7 +35,7 @@ When a user takes a screenshot to the clipboard (Cmd+Ctrl+Shift+4, or Cmd+Shift+
 - Width 340pt. Background: the system menu material, so it looks like a built-in macOS menu, not a web-style card. Use `NSVisualEffectView` with `.menu` material, `.behindWindow` blending and `.followsWindowActiveState`, or `.background(.regularMaterial)` / the menu-style glass on macOS 26. It is translucent and takes its color from the desktop behind it. About 12pt corner radius with the menu's double edge: a 0.5pt dark outer line and a 0.5pt light inner hairline. No custom tint; it follows light and dark appearance automatically.
 - Keep it native and minimal: system font (SF Pro), no dividers, small rounded-rect buttons (6pt corners) rather than capsules, rows that highlight like menu items.
 
-### Layout (top to bottom), from design/source/ListOption.dc.html
+### Layout (top to bottom)
 1. Header: "Tray" title (14pt semibold), a muted count ("8 screenshots", 12pt), then a small "Clear" button and the settings gear on the right.
 2. A list, one row per screenshot, newest first. Each row is 64pt tall with 8pt padding and 8pt corners: a 72 x 48pt center-cropped thumbnail (5pt corners, hairline edge), then two lines of text: when it was taken, spelled out ("Just now", "3 minutes ago", "1 hour ago", "Yesterday"), 13pt medium; and the pixel size ("1440 × 900"), 11pt secondary. A pinned row shows a small pin after the time.
 3. The list scrolls (an `NSScrollView` / SwiftUI `ScrollView` with overlay scrollers). The panel is about five and a half rows tall, so the cut-off row shows there is more; there is no "Show all" link. Up and Down on a focused row scroll it into view, and a new capture scrolls back to the top.

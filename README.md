@@ -74,7 +74,6 @@ Once Tray is signed and notarized with an Apple Developer ID, the warning goes a
 | `Tray/` | The macOS app (Swift, SwiftUI and AppKit). See [Tray/README.md](Tray/README.md). |
 | `src/` | The website (Next.js App Router, TypeScript, Tailwind CSS, GSAP, Framer Motion) |
 | `docs/` | How the site is built (`website.md`) and how the app panel looks and behaves (`app-design.md`) |
-| `Tray/design/` | The panel design files |
 
 Specs: `CLAUDE.md` (website) and `Tray/CLAUDE.md` (app). Design context: `PRODUCT.md`.
 
