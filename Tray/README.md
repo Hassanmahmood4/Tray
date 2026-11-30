@@ -28,8 +28,9 @@ Screenshots are stored in `~/Library/Application Support/Tray/`.
 
 ## App icon
 
-The icon is drawn in code: paper screenshots stacked in a space-gray desk tray on a
-brushed-aluminum tile, in the website's colors. To regenerate it:
+The icon is drawn in code and matches the website's loading screen: a highlighter-yellow
+paper landing in the ink tray glyph (`src/components/tray-mark.tsx`), on a cream tile.
+To regenerate it:
 
 ```sh
 swift scripts/make-icon.swift Resources/Icon/AppIcon-1024.png
