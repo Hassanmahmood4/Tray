@@ -5,7 +5,8 @@ struct Capture {
     let pngData: Data
     let pixelWidth: Int
     let pixelHeight: Int
-    let changeCount: Int
+    /// The pasteboard changeCount for clipboard captures; nil for saved files.
+    let changeCount: Int?
 }
 
 /// Watches the general pasteboard for new images. macOS posts no notification when

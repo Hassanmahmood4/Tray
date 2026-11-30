@@ -28,6 +28,12 @@
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Tray copies new screenshots saved to your Desktop so they appear in its menu bar list.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Tray copies new screenshots saved to your Documents folder so they appear in its menu bar list.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Tray copies new screenshots saved to your Downloads folder so they appear in its menu bar list.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>
