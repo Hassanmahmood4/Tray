@@ -1,9 +1,18 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Privacy: Tray",
-  description: "Tray keeps your screenshots on your Mac. No account, no cloud, no tracking.",
-};
+const title = "Privacy: Tray";
+const description = "Tray keeps your screenshots on your Mac. No account, no cloud, no tracking.";
+
+// Nested objects replace the layout's, so the shared preview image is carried over from it.
+export async function generateMetadata(_: unknown, parent: ResolvingMetadata): Promise<Metadata> {
+  const { openGraph, twitter } = await parent;
+  return {
+    title,
+    description,
+    openGraph: { ...openGraph, url: "/privacy", title, description },
+    twitter: { ...twitter, title, description },
+  };
+}
 
 export default function PrivacyPage() {
   return (
