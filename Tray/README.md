@@ -46,6 +46,12 @@ DEVELOPER_ID="Developer ID Application: <Name> (<TEAMID>)" NOTARY_PROFILE=tray-n
 ```
 
 That signs the app with the hardened runtime, notarizes and staples the `.dmg`.
+
+The `.dmg` window has a fixed layout: a cream background with "Drag Tray into
+Applications", Tray on the left and Applications on the right. Finder writes that
+layout while the script runs, so it opens a Finder window briefly. The background is
+drawn by `scripts/make-dmg-background.swift`; the icon positions in `make-dmg.sh`
+must match it.
 Upload `build/Tray.dmg` to a GitHub Release; the website's Download button points
 at the latest release.
 
