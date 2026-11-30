@@ -26,6 +26,27 @@ on launch. Logs use the subsystem `app.tray.mac`:
 
 Screenshots are stored in `~/Library/Application Support/Tray/`.
 
+## Release
+
+Release builds are universal (Apple Silicon and Intel). To package a `.dmg`:
+
+```sh
+scripts/make-dmg.sh
+```
+
+Without signing settings this makes an ad-hoc signed test build. For a public
+release, Tray needs a Developer ID Application certificate (Apple Developer Program)
+and a notarytool profile, created once:
+
+```sh
+xcrun notarytool store-credentials tray-notary --apple-id <email> --team-id <TEAMID>
+DEVELOPER_ID="Developer ID Application: <Name> (<TEAMID>)" NOTARY_PROFILE=tray-notary scripts/make-dmg.sh
+```
+
+That signs the app with the hardened runtime, notarizes and staples the `.dmg`.
+Upload `build/Tray.dmg` to a GitHub Release; the website's Download button points
+at the latest release.
+
 ## App icon
 
 The icon is drawn in code and matches the website's loading screen: a highlighter-yellow
