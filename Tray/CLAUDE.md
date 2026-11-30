@@ -66,11 +66,11 @@ When a user takes a screenshot to the clipboard (Cmd+Ctrl+Shift+4, or Cmd+Shift+
 - When Tray itself writes to the clipboard (Copy action), also write a private marker type (for example `com.tray.internal`) so the watcher ignores Tray's own writes and does not create duplicates.
 - For each item, store the `changeCount` at capture time. On delete, if the current `changeCount` still matches, call `clearContents()`.
 
-### Open question: folder watching
-Optionally also watch the system screenshot folder (or use `NSMetadataQuery` with `kMDItemIsScreenCapture == 1`) to catch screenshots saved as files. Not part of v1 unless decided otherwise.
+### Saved screenshot files (decided: in v1)
+Screenshots that macOS saves as files (Cmd+Shift+3, Cmd+Shift+4 with the default save location) are caught too, with a live `NSMetadataQuery` for `kMDItemIsScreenCapture == 1` that only looks at captures made after launch. Tray copies the image (as PNG) into its own storage and leaves the original file where macOS saved it. A screenshot that arrives both from the clipboard and as a file within 5 seconds, with the same pixel size, is kept once.
 
-### Open question: non-screenshot images
-The clipboard watcher catches every copied image, not only screenshots. Decide later whether that is a feature or should be filtered.
+### Non-screenshot images (decided: keep them)
+The clipboard watcher keeps every copied image, not only screenshots. macOS offers no reliable way to tell a screenshot apart on the clipboard, and keeping copied images is useful.
 
 ## Animations
 
@@ -163,7 +163,7 @@ Check text contrast (4.5:1 minimum) whenever text sits on Aluminum or Highlighte
      - Light and dark: matches your Mac.
      - Launch at login: set it once.
      - Remembers 20: pin the ones that matter.
-     - Works with Cmd+Shift+4: set screenshots to Clipboard, or use Cmd+Ctrl+Shift+4.
+     - Works with Cmd+Shift+4: saved to the Desktop or sent to the clipboard, it lands in Tray.
    - Hover: a card straightens, lifts and comes to the front. After the scatter, cards can be dragged (desktop only).
    - End of section: the cards sweep back into a stack and slide into the tray, then the closing Download block appears with the requirements (macOS 14 or later, free, on-device only).
 4. Footer

@@ -14,8 +14,10 @@ scripts/build-app.sh debug    # debug build
 open build/Tray.app
 ```
 
-The app appears in the menu bar only. Take a screenshot to the clipboard
-(Cmd+Ctrl+Shift+4) and it lands in Tray.
+The app appears in the menu bar only. Take a screenshot, either to the clipboard
+(Cmd+Ctrl+Shift+4) or saved as a file (Cmd+Shift+4), and it lands in Tray. Saved
+files are found through Spotlight, so Spotlight indexing must be on; the first time,
+macOS asks to let Tray read the folder where screenshots are saved.
 
 Debug builds accept `--args -TrayOpenPanel list` (or `settings`) to open the panel
 on launch. Logs use the subsystem `app.tray.mac`:
@@ -65,6 +67,7 @@ Then rebuild `Resources/AppIcon.icns` from that PNG with `sips` and `iconutil`
 | File | Role |
 |---|---|
 | `ClipboardWatcher.swift` | Polls the pasteboard, reads images, writes Tray's own copies with a marker type |
+| `ScreenCaptureWatcher.swift` | Spotlight query for screenshots macOS saves as files |
 | `Store.swift` | PNG files and `index.json`, history limit, auto-cleanup, delete and restore |
 | `StatusItemController.swift` | Menu bar icon, right-click menu, drop animation |
 | `PanelController.swift` | The non-activating panel window, placement, outside click, key and swipe monitors |

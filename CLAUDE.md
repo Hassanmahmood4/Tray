@@ -68,7 +68,7 @@ Check text contrast (4.5:1 minimum) whenever text sits on Aluminum or Highlighte
   - Light and dark: matches your Mac.
   - Launch at login: set it once.
   - Remembers 20: pin the ones that matter.
-  - Works with Cmd+Shift+4: set screenshots to Clipboard, or use Cmd+Ctrl+Shift+4.
+  - Works with Cmd+Shift+4: saved to the Desktop or sent to the clipboard, it lands in Tray.
 - Hover: a card straightens, lifts and comes to the front. After the scatter, cards can be dragged (desktop only).
 - End of section: the cards sweep back into a stack and slide into the tray, then the closing Download block appears with the requirements (macOS 14 or later, free, on-device only).
 

@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settings: Settings!
     private var store: Store!
     private var watcher: ClipboardWatcher!
+    private var fileWatcher: ScreenCaptureWatcher!
     private var thumbnails: ThumbnailCache!
     private var model: PanelModel!
     private var status: StatusItemController!
@@ -14,6 +15,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var subscriptions = Set<AnyCancellable>()
     private var cleanupTimer: Timer?
+    /// Recent captures by source, so one screenshot that reaches Tray both from the
+    /// clipboard and as a saved file is only kept once.
+    private var recentCaptures: [(date: Date, width: Int, height: Int, fromFile: Bool)] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         settings = Settings()
@@ -28,8 +32,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         status.onSettings = { [weak self] in self?.panel.show(mode: .settings) }
         status.onClearAll = { [weak self] in self?.model.clearAll() }
 
-        watcher.onCapture = { [weak self] capture in self?.handle(capture) }
+        watcher.onCapture = { [weak self] capture in self?.handle(capture, fromFile: false) }
         watcher.start()
+
+        fileWatcher = ScreenCaptureWatcher()
+        fileWatcher.onCapture = { [weak self] capture in self?.handle(capture, fromFile: true) }
+        fileWatcher.start()
 
         // @Published publishes before the new value is stored, so apply on the next turn.
         settings.$historyLimit.dropFirst().removeDuplicates().sink { [weak self] _ in
@@ -69,7 +77,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model?.commitUndo()
     }
 
-    private func handle(_ capture: Capture) {
+    private func handle(_ capture: Capture, fromFile: Bool) {
+        let now = Date()
+        recentCaptures.removeAll { now.timeIntervalSince($0.date) > 5 }
+        let duplicate = recentCaptures.contains {
+            $0.fromFile != fromFile && $0.width == capture.pixelWidth && $0.height == capture.pixelHeight
+        }
+        recentCaptures.append((now, capture.pixelWidth, capture.pixelHeight, fromFile))
+        guard !duplicate else { return }
+
         var added: TrayItem?
         withAnimation(model.motion) { added = store.add(capture) }
         guard let item = added else { return }

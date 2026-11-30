@@ -16,8 +16,9 @@ export default function PrivacyPage() {
       <h2 className="font-wide mt-12 text-xl text-ink">The app</h2>
       <ul className="mt-4 grid list-disc gap-2 pl-5 text-ink">
         <li>
-          Tray reads images from your clipboard and saves them in{" "}
-          <code className="text-[0.95em]">~/Library/Application Support/Tray/</code> on your Mac.
+          Tray reads images from your clipboard and new screenshots that macOS saves as files, and keeps copies in{" "}
+          <code className="text-[0.95em]">~/Library/Application Support/Tray/</code> on your Mac. The original files stay
+          where macOS saved them.
         </li>
         <li>Screenshots never leave your Mac unless you copy or drag them somewhere yourself.</li>
         <li>Tray does not connect to the internet and collects no usage data.</li>
