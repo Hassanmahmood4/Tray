@@ -51,7 +51,7 @@ func render(scale: CGFloat, to path: String) {
 
     text("Drag Tray into Applications", size: 20, weight: .semibold, color: ink, centerY: 62)
 
-    // Arrow between the two icons, with a small highlighter-yellow paper riding on it.
+    // Arrow from the app to the Applications folder.
     let y = top(196)
     let shaft = NSBezierPath()
     shaft.move(to: NSPoint(x: 268, y: y))
@@ -68,20 +68,6 @@ func render(scale: CGFloat, to path: String) {
     head.lineCapStyle = .round
     head.lineJoinStyle = .round
     head.stroke()
-
-    let paper = NSBezierPath(roundedRect: NSRect(x: 314, y: y + 12, width: 26, height: 19), xRadius: 3, yRadius: 3)
-    NSGraphicsContext.current!.cgContext.saveGState()
-    let shadow = NSShadow()
-    shadow.shadowColor = color(0x24262A, 0.18)
-    shadow.shadowOffset = NSSize(width: 0, height: -1.5)
-    shadow.shadowBlurRadius = 3
-    shadow.set()
-    color(0xF4F05A).setFill()
-    paper.fill()
-    NSGraphicsContext.current!.cgContext.restoreGState()
-    color(0x24262A, 0.2).setStroke()
-    paper.lineWidth = 1
-    paper.stroke()
 
     // First-launch hint, while builds are not notarized.
     text("Opening Tray the first time: System Settings, Privacy & Security, Open Anyway.",
