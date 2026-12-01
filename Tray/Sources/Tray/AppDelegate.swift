@@ -70,6 +70,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.panel.show(mode: mode == "settings" ? .settings : .list)
             }
         }
+        // Development aid: `-TrayDebugClick x,y` clicks that point (top-left of the
+        // panel window, in points) after the panel opens, through the normal event path.
+        if let spec = UserDefaults.standard.string(forKey: "TrayDebugClick") {
+            let parts = spec.split(separator: ",").compactMap { Double($0) }
+            if parts.count == 2 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+                    self?.panel.debugClick(atTopLeft: CGPoint(x: parts[0], y: parts[1]))
+                }
+            }
+        }
         #endif
     }
 

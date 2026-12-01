@@ -20,7 +20,8 @@ files are found through Spotlight, so Spotlight indexing must be on; the first t
 macOS asks to let Tray read the folder where screenshots are saved.
 
 Debug builds accept `--args -TrayOpenPanel list` (or `settings`) to open the panel
-on launch. Logs use the subsystem `app.tray.mac`:
+on launch, and `-TrayDebugClick x,y` to click a point in the panel window (in points
+from its top-left) and log the result, for testing clicks without touching the mouse. Logs use the subsystem `app.tray.mac`:
 
 ```sh
 /usr/bin/log stream --predicate 'subsystem == "app.tray.mac"' --info
