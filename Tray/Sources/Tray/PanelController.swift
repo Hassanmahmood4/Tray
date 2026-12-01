@@ -1,4 +1,5 @@
 import AppKit
+import OSLog
 import SwiftUI
 
 /// Borderless, non-activating panel: it takes key events without pulling focus
@@ -128,6 +129,25 @@ final class PanelController {
         panel.setFrame(NSRect(origin: origin, size: size), display: false)
     }
 
+    #if DEBUG
+    /// Posts a real mouse down and up at a point in the panel window, then logs what happened.
+    func debugClick(atTopLeft point: CGPoint) {
+        let location = NSPoint(x: point.x, y: panel.frame.height - point.y)
+        let log = Logger(subsystem: "app.tray.mac", category: "debug")
+        log.info("Debug click at \(point.x), \(point.y); panel key=\(self.panel.isKeyWindow) contentFrame=\(String(describing: self.model.contentFrame), privacy: .public)")
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            if let event = NSEvent.mouseEvent(with: type, location: location, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                              windowNumber: panel.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0) {
+                NSApp.postEvent(event, atStart: false)
+            }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self else { return }
+            log.info("After debug click: visible=\(self.isVisible) mode=\(String(describing: self.model.mode), privacy: .public)")
+        }
+    }
+    #endif
+
     // MARK: Event monitors
 
     private func installMonitors() {
@@ -145,7 +165,9 @@ final class PanelController {
             let outside = MainActor.assumeIsolated { () -> Bool in
                 guard let self, event.window === self.panel else { return false }
                 let point = self.hostingView.convert(event.locationInWindow, from: nil)
-                guard !self.model.contentFrame.contains(point) else { return false }
+                // Until the panel has reported its frame, never treat a click as outside.
+                let frame = self.model.contentFrame
+                guard !frame.isEmpty, !frame.contains(point) else { return false }
                 self.close()
                 return true
             }

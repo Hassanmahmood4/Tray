@@ -1,10 +1,5 @@
 import SwiftUI
 
-private struct PanelFrameKey: PreferenceKey {
-    static let defaultValue: CGRect = .zero
-    static func reduce(value: inout CGRect, nextValue: () -> CGRect) { value = nextValue() }
-}
-
 /// The whole panel. It sits at the top of a taller transparent window, so it can
 /// grow and shrink with animation while its top stays under the menu bar icon.
 struct PanelView: View {
@@ -46,20 +41,19 @@ struct PanelView: View {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(Color.black.opacity(0.28), lineWidth: 0.5)
         )
-        .background(
-            GeometryReader { proxy in
-                Color.clear.preference(key: PanelFrameKey.self, value: proxy.frame(in: .global))
-            }
-        )
+        // The panel's frame in the window, so the controller can tell clicks on the
+        // panel from clicks on the transparent margin around it.
+        .onGeometryChange(for: CGRect.self) { proxy in
+            proxy.frame(in: .global)
+        } action: { frame in
+            model.contentFrame = frame
+        }
         .compositingGroup()
         .shadow(color: .black.opacity(0.24), radius: 14, x: 0, y: 8)
         .scaleEffect(model.isOpen || reduceMotion ? 1 : 0.96, anchor: .top)
         .opacity(model.isOpen ? 1 : 0)
         .padding(Self.margin)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .onPreferenceChange(PanelFrameKey.self) { frame in
-            model.contentFrame = frame
-        }
     }
 
     // MARK: List mode
