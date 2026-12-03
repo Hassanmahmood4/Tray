@@ -1,0 +1,293 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Archivo";
+      src: url("assets/fonts/Archivo-wdth-wght.ttf") format("truetype");
+      font-weight: 100 900;
+      font-stretch: 62% 125%;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Archivo", sans-serif;
+      color: #24262a;
+    }
+    /* Brushed aluminum: fine horizontal grain and one overhead light */
+    .k-ground {
+      position: absolute;
+      inset: 0;
+      background-color: #d7d9dc;
+      background-image:
+        radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, 0.55), transparent 60%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0px, rgba(255, 255, 255, 0.07) 1px, rgba(36, 38, 42, 0.025) 1px, rgba(36, 38, 42, 0.025) 2px);
+    }
+    #k-cam {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+
+    /* Laptop */
+    .k-shadow {
+      position: absolute;
+      left: 880px;
+      top: 684px;
+      width: 900px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(36, 38, 42, 0.3);
+      filter: blur(14px);
+    }
+    #k-lid {
+      position: absolute;
+      left: 901px;
+      top: 136px;
+      width: 848px;
+      height: 541px;
+      border-radius: 22px;
+      background: #141518;
+      box-shadow: 0 0 0 1px rgba(36, 38, 42, 0.5), inset 0 0 0 2px rgba(255, 255, 255, 0.06);
+      z-index: 5;
+    }
+    #k-screen {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 820px;
+      height: 513px;
+      border-radius: 6px;
+      overflow: hidden;
+      background:
+        radial-gradient(70% 90% at 22% 30%, rgba(128, 144, 236, 0.55), transparent 70%),
+        radial-gradient(60% 70% at 85% 85%, rgba(59, 61, 64, 0.85), transparent 70%),
+        linear-gradient(160deg, #3a4fcc 0%, #2a3fbf 38%, #26306f 72%, #24262a 100%);
+    }
+    #k-screen img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 820px;
+      height: 461.25px;
+    }
+    #k-base {
+      position: absolute;
+      left: 850px;
+      top: 676px;
+      width: 950px;
+      height: 20px;
+      border-radius: 2px 2px 50% 50% / 2px 2px 100% 100%;
+      background: linear-gradient(180deg, #eef0f2 0%, #d5d8dc 38%, #a9adb3 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 0 rgba(36, 38, 42, 0.12);
+      z-index: 6;
+    }
+    #k-base::after {
+      content: "";
+      position: absolute;
+      left: 413px;
+      top: 0;
+      width: 124px;
+      height: 9px;
+      border-radius: 0 0 40% 40% / 0 0 100% 100%;
+      background: linear-gradient(180deg, #b9bdc2, #d3d6da);
+    }
+
+    /* Tray: back layer, paper, front wall */
+    .k-tray {
+      position: absolute;
+      left: 1035px;
+      top: 712px;
+      width: 580px;
+      height: 207px;
+    }
+    #k-tray-back { z-index: 2; }
+    #k-tray-front { z-index: 4; }
+    .k-sheet {
+      position: absolute;
+      width: 210px;
+      padding: 5px;
+      background: #fff;
+      box-shadow: 0 2px 3px rgba(36, 38, 42, 0.18), 0 16px 28px -12px rgba(36, 38, 42, 0.4);
+      z-index: 3;
+    }
+    .k-sheet svg { display: block; width: 100%; height: 100%; }
+    #k-sheet-doc { left: 1150px; top: 520px; height: 131px; }
+    #k-sheet-chart { left: 1218px; top: 530px; height: 112px; }
+    #k-sheet-log { left: 1284px; top: 540px; height: 94px; }
+    #k-note {
+      position: absolute;
+      left: 1282px;
+      top: 742px;
+      width: 116px;
+      height: 116px;
+      background: #f4f05a;
+      box-shadow: 0 1px 1px rgba(36, 38, 42, 0.12), 0 12px 20px -10px rgba(36, 38, 42, 0.45);
+      z-index: 3;
+      opacity: 0;
+    }
+
+    /* Copy column */
+    .k-claim {
+      position: absolute;
+      left: 192px;
+      top: 330px;
+      width: 660px;
+      font-weight: 700;
+      font-stretch: 112%;
+      font-size: 62px;
+      line-height: 1.06;
+    }
+    .k-claim span { display: inline-block; opacity: 0; }
+    .k-lockup {
+      position: absolute;
+      left: 192px;
+      top: 300px;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+    #k-appicon { width: 150px; height: 150px; opacity: 0; }
+    #k-word {
+      font-weight: 700;
+      font-stretch: 112%;
+      font-size: 132px;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      clip-path: inset(0 100% 0 0);
+    }
+    #k-cta {
+      position: absolute;
+      left: 192px;
+      top: 520px;
+      height: 84px;
+      padding: 0 46px;
+      display: flex;
+      align-items: center;
+      border-radius: 42px;
+      background: #2a3fbf;
+      color: #fff;
+      font-weight: 600;
+      font-size: 34px;
+      opacity: 0;
+    }
+    #k-req {
+      position: absolute;
+      left: 194px;
+      top: 636px;
+      font-size: 30px;
+      color: #3b3d40;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="desk" data-width="1920" data-height="1080">
+    <div class="k-ground"></div>
+
+    <div id="k-cam" data-layout-allow-overflow>
+      <div class="k-shadow"></div>
+      <svg id="k-tray-back" class="k-tray" viewBox="0 0 420 150">
+        <defs>
+          <linearGradient id="k-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2e31" /><stop offset="1" stop-color="#3b3d40" /></linearGradient>
+          <linearGradient id="k-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55585c" /><stop offset="1" stop-color="#3b3d40" /></linearGradient>
+          <filter id="k-tshadow" x="-10%" y="-40%" width="120%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
+        </defs>
+        <ellipse cx="210" cy="136" rx="200" ry="12" fill="#24262a" opacity="0.32" filter="url(#k-tshadow)" />
+        <path d="M44 18 Q44 12 50 12 H370 Q376 12 376 18 V30 H44 Z" fill="url(#k-back)" />
+        <path d="M44 30 H376 L402 98 H18 Z" fill="url(#k-floor)" />
+        <path d="M44 18 L18 86 V98 L44 30 Z" fill="#46484c" />
+        <path d="M376 18 L402 86 V98 L376 30 Z" fill="#2a2c2f" />
+      </svg>
+
+      <div id="k-sheet-doc" class="k-sheet" data-art="doc" data-layout-ignore></div>
+      <div id="k-sheet-chart" class="k-sheet" data-art="chart" data-layout-ignore></div>
+      <div id="k-sheet-log" class="k-sheet" data-art="log" data-layout-ignore></div>
+      <div id="k-note"></div>
+
+      <svg id="k-tray-front" class="k-tray" viewBox="0 0 420 150">
+        <defs>
+          <linearGradient id="k-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a6d72" /><stop offset="0.12" stop-color="#4a4c50" /><stop offset="1" stop-color="#2f3134" /></linearGradient>
+        </defs>
+        <path d="M12 92 Q12 88 16 88 H404 Q408 88 408 92 V126 Q408 134 400 134 H20 Q12 134 12 126 Z" fill="url(#k-front)" />
+        <path d="M16 88.6 H404" stroke="#9a9da2" stroke-width="1.2" stroke-linecap="round" />
+      </svg>
+
+      <div id="k-lid"><div id="k-screen"><img src="assets/img/screen-final.png" alt="" /></div></div>
+      <div id="k-base"></div>
+    </div>
+
+    <h1 class="k-claim"><span>Your</span> <span>screenshots,</span> <span>stacked</span> <span>and</span> <span>waiting.</span></h1>
+
+    <div class="k-lockup">
+      <img id="k-appicon" src="assets/img/app-icon.png" alt="" />
+      <div id="k-word">Tray</div>
+    </div>
+    <div id="k-cta">Download for Mac</div>
+    <div id="k-req">Free for macOS 14 or later</div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.querySelector('[data-composition-id="desk"]');
+
+      const days = [0.42, 0.5, 0.46, 0.94, 0.55, 0.38, 0.33];
+      let bars = "";
+      days.forEach((v, i) => {
+        const h = v * 240;
+        bars += `<rect x="${52 + i * 94}" y="${352 - h}" width="58" height="${h}" rx="6" fill="${i === 3 ? "#3B6FE0" : "#8FB3F5"}"/>`;
+      });
+      let log = "";
+      [["#6b7280", 0.62], ["#6b7280", 0.7], ["#6b7280", 0.66]].forEach(([c, w], i) => {
+        log += `<rect x="24" y="${34 + i * 40}" width="${w * 600}" height="14" rx="4" fill="${c}"/>`;
+      });
+      const ART = {
+        chart: [740, 396, `<rect width="740" height="396" fill="#fff"/><rect x="28" y="26" width="330" height="22" rx="5" fill="#1d1d1f"/><rect x="28" y="60" width="260" height="14" rx="5" fill="#c7c7cc"/><path d="M40 352 H710" stroke="#e5e5ea" stroke-width="3"/>${bars}`],
+        log: [760, 340, `<rect width="760" height="340" fill="#16161a"/>${log}<rect x="12" y="152" width="736" height="40" rx="4" fill="#3a1717"/><rect x="24" y="165" width="430" height="14" rx="4" fill="#ff6b6b"/><rect x="60" y="210" width="380" height="14" rx="4" fill="#9ca3af"/><rect x="60" y="250" width="340" height="14" rx="4" fill="#9ca3af"/>`],
+        doc: [100, 100, `<rect width="100" height="100" fill="#fff"/><rect width="100" height="14" fill="#1F2937"/><rect x="8" y="22" width="84" height="34" rx="4" fill="#FDE68A"/><rect x="8" y="64" width="24.7" height="26" rx="3" fill="#E5E7EB"/><rect x="37.7" y="64" width="24.7" height="26" rx="3" fill="#E5E7EB"/><rect x="67.3" y="64" width="24.7" height="26" rx="3" fill="#E5E7EB"/>`],
+      };
+      root.querySelectorAll("[data-art]").forEach((el) => {
+        const [w, h, body] = ART[el.dataset.art];
+        el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">${body}</svg>`;
+      });
+
+      const tl = gsap.timeline({ paused: true });
+
+      /* Pull back out of the screen: at t=0 the screen fills the frame exactly. */
+      const S = 1920 / 820;
+      tl.fromTo(
+        "#k-cam",
+        { transformOrigin: "0 0", x: -915 * S, y: -150 * S, scale: S },
+        { x: 0, y: 0, scale: 1, duration: 1.7, ease: "power3.inOut" },
+        0.05,
+      );
+
+      /* Paper copies slide out from under the laptop and drop into the tray. */
+      const drop = (id, t, y, rot) => {
+        tl.to(id, { y: y, rotation: rot * 0.4, duration: 0.42, ease: "power2.in" }, t);
+        tl.to(id, { rotation: rot, y: y - 6, duration: 0.12, ease: "power2.out" }, t + 0.42);
+        tl.to(id, { y: y, duration: 0.16, ease: "power2.in" }, t + 0.54);
+      };
+      drop("#k-sheet-doc", 1.85, 228, -2.5);
+      drop("#k-sheet-chart", 2.45, 226, 2);
+      drop("#k-sheet-log", 3.05, 225, -1);
+
+      /* Claim, word by word, held dead still. */
+      const words = root.querySelectorAll(".k-claim span");
+      tl.fromTo(words, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, ease: "power2.out", stagger: 0.09 }, 3.95);
+      tl.to(words, { opacity: 0, filter: "blur(6px)", duration: 0.13, ease: "power2.in", stagger: 0.05 }, 7.25);
+
+      /* End card: a sticky note lands on the stack, the mark and the button arrive. */
+      tl.fromTo("#k-note", { opacity: 1, y: -900, rotation: -12 }, { opacity: 1, y: 0, rotation: 5, duration: 0.5, ease: "power3.in" }, 7.75);
+      tl.to("#k-note", { y: -8, duration: 0.1, ease: "power2.out" }, 8.25);
+      tl.to("#k-note", { y: 0, duration: 0.14, ease: "power2.in" }, 8.35);
+      tl.fromTo("#k-appicon", { opacity: 0, scale: 0.7, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.5)" }, 8.45);
+      tl.fromTo("#k-word", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "power3.out" }, 8.7);
+      tl.fromTo("#k-cta", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)", transformOrigin: "0% 50%" }, 9.15);
+      tl.fromTo("#k-req", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 9.4);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["desk"] = tl;
+    })();
+  </script>
+</template>

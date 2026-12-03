@@ -1,0 +1,588 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Archivo";
+      src: url("assets/fonts/Archivo-wdth-wght.ttf") format("truetype");
+      font-weight: 100 900;
+      font-stretch: 62% 125%;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #24262a;
+      font-family: "Inter", sans-serif;
+      color: #1d1d1f;
+    }
+    #d-cam {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    .d-wall {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1200px;
+      background:
+        radial-gradient(70% 90% at 22% 30%, rgba(128, 144, 236, 0.55), transparent 70%),
+        radial-gradient(60% 70% at 85% 85%, rgba(59, 61, 64, 0.85), transparent 70%),
+        radial-gradient(50% 60% at 70% 15%, rgba(215, 217, 220, 0.35), transparent 70%),
+        linear-gradient(160deg, #3a4fcc 0%, #2a3fbf 38%, #26306f 72%, #24262a 100%);
+    }
+
+    /* Menu bar */
+    #d-menubar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 44px;
+      background: rgba(36, 38, 42, 0.32);
+      color: #fff;
+      font-size: 20px;
+    }
+    .d-menu-left {
+      position: absolute;
+      left: 30px;
+      top: 0;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 34px;
+    }
+    .d-menu-left b { font-weight: 700; }
+    .d-mi {
+      position: absolute;
+      top: 0;
+      height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    .d-mi svg { width: 26px; height: 26px; }
+    #d-icon-slot {
+      position: absolute;
+      left: 1428px;
+      top: 5px;
+      width: 48px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.28);
+      opacity: 0;
+    }
+    #d-icon {
+      position: absolute;
+      left: 1437px;
+      top: 7px;
+      width: 30px;
+      height: 30px;
+      opacity: 0;
+    }
+
+    /* Windows */
+    .d-win {
+      position: absolute;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(20, 22, 30, 0.45), 0 22px 64px rgba(16, 18, 40, 0.45);
+    }
+    .d-bar {
+      height: 44px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .d-lights {
+      position: absolute;
+      left: 18px;
+      top: 15px;
+      display: flex;
+      gap: 9px;
+    }
+    .d-lights i {
+      display: block;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #c9cacd;
+    }
+    .d-lights.on i:nth-child(1) { background: #ff5f57; }
+    .d-lights.on i:nth-child(2) { background: #febc2e; }
+    .d-lights.on i:nth-child(3) { background: #28c840; }
+
+    #d-win-chart { left: 90px; top: 96px; width: 800px; height: 480px; background: #fff; }
+    #d-win-chart .d-bar { background: #ececee; color: #3a3a3c; }
+    #d-chart-art { position: absolute; left: 30px; top: 64px; width: 740px; height: 396px; }
+
+    #d-win-log { left: 1000px; top: 140px; width: 820px; height: 420px; background: #16161a; }
+    #d-win-log .d-bar { background: #2a2a31; color: #c7c7cc; }
+    #d-log-art { position: absolute; left: 30px; top: 60px; width: 760px; height: 340px; }
+
+    #d-win-draft { left: 560px; top: 610px; width: 960px; height: 440px; background: #fff; }
+    #d-win-draft .d-bar { background: #f4f4f6; color: #3a3a3c; }
+    .d-field {
+      height: 52px;
+      margin: 0 32px;
+      border-bottom: 1px solid #e5e5ea;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      color: #1d1d1f;
+    }
+    .d-field span { color: #6e6e73; }
+    .d-body {
+      margin: 22px 32px 0;
+      font-size: 22px;
+      line-height: 1.35;
+      color: #1d1d1f;
+    }
+    #d-caret {
+      display: inline-block;
+      width: 2px;
+      height: 26px;
+      background: #1d1d1f;
+      vertical-align: -5px;
+      margin-left: 3px;
+      opacity: 0;
+    }
+    .d-slot {
+      position: absolute;
+      top: 180px;
+      width: 360px;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+      opacity: 0;
+    }
+    #d-slot-log { left: 40px; height: 161px; }
+    #d-slot-chart { left: 420px; height: 193px; }
+
+    /* Tray panel: the app's list design at 1.6 px per point */
+    #d-panel {
+      position: absolute;
+      left: 1300px;
+      top: 52px;
+      width: 544px;
+      height: 521px;
+      border-radius: 19px;
+      background: rgba(244, 244, 246, 0.84);
+      backdrop-filter: blur(30px) saturate(1.8);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 29px 70px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+    }
+    .d-ph {
+      position: absolute;
+      left: 25px;
+      right: 19px;
+      top: 19px;
+      height: 51px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .d-ph b { font-size: 22px; font-weight: 600; }
+    .d-count { position: relative; font-size: 19px; color: #6e6e73; width: 160px; height: 24px; }
+    .d-count span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+    .d-clear {
+      position: absolute;
+      right: 48px;
+      top: 9px;
+      font-size: 19px;
+      font-weight: 500;
+      padding: 5px 16px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.07);
+    }
+    .d-gear { position: absolute; right: 4px; top: 12px; width: 26px; height: 26px; color: #6e6e73; }
+    .d-row {
+      position: absolute;
+      left: 19px;
+      width: 506px;
+      height: 102px;
+      border-radius: 13px;
+    }
+    .d-row-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 13px;
+      background: rgba(0, 0, 0, 0.06);
+      opacity: 0;
+    }
+    .d-row-in {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      gap: 19px;
+      padding: 13px;
+    }
+    .d-thumb {
+      width: 115px;
+      height: 77px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex: none;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    }
+    .d-thumb svg { display: block; width: 100%; height: 100%; }
+    .d-meta { display: flex; flex-direction: column; gap: 3px; }
+    .d-meta b { font-size: 21px; font-weight: 500; }
+    .d-meta span { font-size: 18px; color: #6e6e73; }
+    .d-acts {
+      position: absolute;
+      right: 13px;
+      top: 33px;
+      display: flex;
+      gap: 6px;
+      opacity: 0;
+    }
+    .d-acts i {
+      display: flex;
+      width: 36px;
+      height: 36px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.07);
+      color: #3a3a3c;
+    }
+    .d-acts svg { width: 18px; height: 18px; }
+    #d-undo {
+      position: absolute;
+      left: 19px;
+      width: 506px;
+      top: 452px;
+      height: 102px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px 0 22px;
+      opacity: 0;
+    }
+    #d-undo span { font-size: 19px; color: #6e6e73; }
+    #d-undo b {
+      font-size: 19px;
+      font-weight: 500;
+      padding: 5px 16px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.07);
+      color: #1d1d1f;
+    }
+
+    .d-mono { font-family: "JetBrains Mono", monospace; }
+
+    /* Selection marquee, cursor, drag ghost */
+    .d-marq {
+      position: absolute;
+      background: rgba(215, 217, 220, 0.18);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9);
+      transform-origin: 0 0;
+      opacity: 0;
+    }
+    #d-marq-chart { left: 120px; top: 160px; width: 740px; height: 396px; }
+    #d-marq-log { left: 1030px; top: 200px; width: 760px; height: 340px; }
+    #d-ghost {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 230px;
+      height: 123px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(16, 18, 40, 0.4);
+      opacity: 0;
+    }
+    #d-cur { position: absolute; left: 0; top: 0; width: 1px; height: 1px; }
+    #d-arrow { position: absolute; left: -6px; top: -4px; width: 50px; height: 66px; opacity: 0; }
+    #d-cross { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; }
+
+    /* Screen-space layers */
+    #d-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+    .d-note {
+      position: absolute;
+      left: 200px;
+      top: 650px;
+      width: 320px;
+      height: 320px;
+      padding: 28px;
+      display: flex;
+      align-items: flex-end;
+      background: #f4f05a;
+      box-shadow: 0 1px 1px rgba(36, 38, 42, 0.12), 0 18px 30px -14px rgba(36, 38, 42, 0.45);
+      opacity: 0;
+    }
+    .d-note::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, transparent 50%, rgba(36, 38, 42, 0.1) 50%, rgba(255, 255, 255, 0.35) 100%);
+    }
+    .d-note p {
+      font-family: "Archivo", sans-serif;
+      font-weight: 700;
+      font-stretch: 112%;
+      font-size: 40px;
+      line-height: 1.08;
+      color: #24262a;
+    }
+  </style>
+
+  <div id="root" data-composition-id="desktop" data-width="1920" data-height="1080">
+    <div id="d-cam" data-layout-allow-overflow>
+      <div class="d-wall"></div>
+
+      <div id="d-win-chart" class="d-win">
+        <div class="d-bar"><div class="d-lights"><i></i><i></i><i></i></div>Checkout dashboard</div>
+        <div id="d-chart-art" data-art="chart" data-layout-ignore></div>
+      </div>
+
+      <div id="d-win-log" class="d-win">
+        <div class="d-bar"><div class="d-lights"><i></i><i></i><i></i></div>Console</div>
+        <div id="d-log-art" data-art="log" data-layout-ignore></div>
+      </div>
+
+      <div id="d-win-draft" class="d-win">
+        <div class="d-bar"><div class="d-lights"><i></i><i></i><i></i></div><div id="d-draft-lights" class="d-lights on" style="opacity: 0"><i></i><i></i><i></i></div>Checkout total is wrong</div>
+        <div class="d-field"><span>To:</span>Web team</div>
+        <div class="d-body">Totals are wrong since Thursday. Screenshots:<i id="d-caret"></i></div>
+        <div id="d-slot-log" class="d-slot" data-art="log" data-layout-ignore></div>
+        <div id="d-slot-chart" class="d-slot" data-art="chart" data-layout-ignore></div>
+      </div>
+
+      <div id="d-menubar">
+        <div class="d-menu-left"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></div>
+        <div id="d-icon-slot"></div>
+        <svg id="d-icon" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 13.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4.5" />
+          <path d="M4 13.5h4.2l1.4 2.3h4.8l1.4-2.3H20" />
+          <path d="M7 10.5h10" />
+          <path d="M8.5 7h7" />
+        </svg>
+        <div class="d-mi" style="left: 1500px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M10.5 18a7.5 7.5 0 1 1 5.3-2.2L21 21" /></svg>
+        </div>
+        <div class="d-mi" style="left: 1546px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M2.5 9.5a14 14 0 0 1 19 0M6 13a9 9 0 0 1 12 0M9.5 16.5a4 4 0 0 1 5 0M12 20h.01" /></svg>
+        </div>
+        <div class="d-mi" style="left: 1594px">
+          <svg viewBox="0 0 28 14" fill="none" style="width: 38px; height: 19px"><rect x="0.75" y="0.75" width="23.5" height="12.5" rx="3.5" stroke="#fff" stroke-opacity="0.6" stroke-width="1.5" /><rect x="3" y="3" width="15" height="8" rx="1.5" fill="#fff" /><path d="M26 5v4" stroke="#fff" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round" /></svg>
+        </div>
+        <div class="d-mi" style="left: 1660px; font-weight: 500">Thu Dec 3&nbsp;&nbsp;9:41 AM</div>
+      </div>
+
+      <div id="d-panel" data-layout-allow-occlusion data-layout-allow-overlap>
+        <div class="d-ph">
+          <b>Tray</b>
+          <div class="d-count"><span id="d-count-4">4 screenshots</span><span id="d-count-3" style="opacity: 0">3 screenshots</span></div>
+          <div class="d-clear">Clear</div>
+          <svg class="d-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+        </div>
+        <div id="d-row-0" class="d-row" style="top: 76px">
+          <div class="d-row-bg"></div>
+          <div class="d-row-in"><div class="d-thumb" data-art="log" data-layout-ignore data-crop="1"></div><div class="d-meta"><b>Just now</b><span>1520 × 680</span></div></div>
+        </div>
+        <div id="d-row-1" class="d-row" style="top: 184px">
+          <div class="d-row-bg"></div>
+          <div class="d-row-in"><div class="d-thumb" data-art="chart" data-layout-ignore data-crop="1"></div><div class="d-meta"><b>1 minute ago</b><span>1480 × 792</span></div></div>
+          <div class="d-acts"><i data-ico="pin"></i><i data-ico="copy"></i><i data-ico="x"></i></div>
+        </div>
+        <div id="d-row-2" class="d-row" style="top: 292px">
+          <div class="d-row-bg"></div>
+          <div class="d-row-in"><div class="d-thumb" data-art="doc" data-layout-ignore data-crop="1"></div><div class="d-meta"><b>1 hour ago</b><span>1440 × 900</span></div></div>
+        </div>
+        <div id="d-row-3" class="d-row" style="top: 400px">
+          <div class="d-row-bg"></div>
+          <div class="d-row-in"><div class="d-thumb" data-art="shapes" data-layout-ignore data-crop="1"></div><div class="d-meta"><b>Yesterday</b><span>1200 × 800</span></div></div>
+          <div class="d-acts"><i data-ico="pin"></i><i data-ico="copy"></i><i data-ico="x"></i></div>
+        </div>
+        <div id="d-undo" style="top: 400px"><span>Screenshot deleted</span><b>Undo</b></div>
+      </div>
+
+      <div id="d-marq-chart" class="d-marq"></div>
+      <div id="d-marq-log" class="d-marq"></div>
+      <div id="d-ghost" data-art="chart" data-layout-ignore data-crop="1"></div>
+
+      <div id="d-cur" data-layout-allow-occlusion>
+        <svg id="d-cross" viewBox="0 0 52 52">
+          <path d="M26 2v19M26 31v19M2 26h19M31 26h19" stroke="#fff" stroke-width="5" stroke-linecap="square" />
+          <path d="M26 2v19M26 31v19M2 26h19M31 26h19" stroke="#111" stroke-width="2" />
+        </svg>
+        <svg id="d-arrow" viewBox="0 0 30 40">
+          <path d="M4 2 L4 31 L11 24.5 L15.6 35 L20.4 33 L15.9 22.7 L25.4 22.7 Z" fill="#000" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+
+    <div id="d-flash"></div>
+
+    <div id="d-note-1" class="d-note" data-layout-allow-occlusion data-layout-allow-overlap><p>Copy the chart</p></div>
+    <div id="d-note-2" class="d-note" data-layout-allow-occlusion data-layout-allow-overlap><p>Copy the error</p></div>
+    <div id="d-note-3" class="d-note" data-layout-allow-occlusion data-layout-allow-overlap><p>Your clipboard only remembers one</p></div>
+    <div id="d-note-4" class="d-note" data-layout-allow-occlusion data-layout-allow-overlap><p>Tray keeps them all</p></div>
+    <div id="d-note-5" class="d-note" data-layout-allow-occlusion data-layout-allow-overlap><p>Drag it where you need it</p></div>
+    <div id="d-note-6" class="d-note" data-layout-allow-occlusion data-layout-allow-overlap><p>Deleted one? Bring it back</p></div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.querySelector('[data-composition-id="desktop"]');
+      const $ = (s) => root.querySelector(s);
+
+      /* Placeholder screenshots, drawn as SVG at their own aspect ratios. */
+      const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const vals = [0.42, 0.5, 0.46, 0.94, 0.55, 0.38, 0.33];
+      let bars = "";
+      vals.forEach((v, i) => {
+        const x = 52 + i * 94;
+        const h = v * 240;
+        bars += `<rect x="${x}" y="${352 - h}" width="58" height="${h}" rx="6" fill="${i === 3 ? "#3B6FE0" : "#8FB3F5"}"/>`;
+        bars += `<text x="${x + 29}" y="382" text-anchor="middle" font-family="Inter" font-size="17" fill="#6e6e73">${days[i]}</text>`;
+      });
+      const ART = {
+        chart: [740, 396, `<rect width="740" height="396" fill="#fff"/>
+          <text x="28" y="46" font-family="Inter" font-weight="600" font-size="26" fill="#1d1d1f">Order totals, last 7 days</text>
+          <text x="28" y="76" font-family="Inter" font-size="18" fill="#6e6e73">Average order value in USD</text>
+          <path d="M40 352 H710" stroke="#e5e5ea" stroke-width="2"/>${bars}`],
+        log: [760, 340, `<rect width="760" height="340" fill="#16161a"/>
+          <g class="d-mono" font-size="20">
+          <text x="24" y="48" fill="#8b93a1">09:41:02  GET   /api/cart        <tspan fill="#34d399">200</tspan></text>
+          <text x="24" y="88" fill="#8b93a1">09:41:02  GET   /api/products    <tspan fill="#34d399">200</tspan></text>
+          <text x="24" y="128" fill="#8b93a1">09:41:03  POST  /api/checkout    <tspan fill="#34d399">200</tspan></text>
+          <rect x="12" y="152" width="736" height="40" rx="4" fill="#3a1717"/>
+          <text x="24" y="179" fill="#ff6b6b">TypeError: cart.total is undefined</text>
+          <text x="24" y="222" fill="#9ca3af">    at orderSummary (summary.ts:42)</text>
+          <text x="24" y="262" fill="#9ca3af">    at checkout (checkout.ts:118)</text>
+          <text x="24" y="302" fill="#e5e7eb">_</text></g>`],
+        doc: [100, 100, `<rect width="100" height="100" fill="#fff"/><rect width="100" height="14" fill="#1F2937"/><rect x="8" y="22" width="84" height="34" rx="4" fill="#FDE68A"/><rect x="8" y="64" width="24.7" height="26" rx="3" fill="#E5E7EB"/><rect x="37.7" y="64" width="24.7" height="26" rx="3" fill="#E5E7EB"/><rect x="67.3" y="64" width="24.7" height="26" rx="3" fill="#E5E7EB"/>`],
+        shapes: [100, 100, `<rect width="100" height="100" fill="#ECE7DF"/><circle cx="33" cy="35" r="19" fill="#E2725B"/><rect x="40" y="40" width="44" height="30" rx="6" fill="#2F5D50"/><rect x="14" y="84" width="50" height="4" rx="2" fill="#9A8F80"/>`],
+      };
+      root.querySelectorAll("[data-art]").forEach((el) => {
+        const [w, h, body] = ART[el.dataset.art];
+        const par = el.dataset.crop ? "xMidYMid slice" : "xMidYMid meet";
+        el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="${par}" style="display:block;width:100%;height:100%">${body}</svg>`;
+      });
+      const ICONS = {
+        pin: '<path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/>',
+        copy: '<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/>',
+        x: '<path d="M6 6l12 12M18 6L6 18"/>',
+      };
+      root.querySelectorAll("[data-ico]").forEach((el) => {
+        el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[el.dataset.ico]}</svg>`;
+      });
+
+      /* Camera: frame world point (cx, cy) at scale s, clamped to the screen. */
+      const cam = (cx, cy, s) => {
+        const clamp = (v, lo) => Math.min(0, Math.max(lo, v));
+        return { x: clamp(960 - cx * s, 1920 - 1920 * s), y: clamp(540 - cy * s, 1080 - 1080 * s), scale: s };
+      };
+      const IDENT = { x: 0, y: 0, scale: 1 };
+      const DRAFT = { x: -420, y: -648, scale: 1.6 };
+      const MENU = cam(1452, 140, 2);
+      const PANEL = cam(1572, 312, 1.75);
+
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#d-cam", { transformOrigin: "0 0", x: 0, y: 0, scale: 1 }, 0);
+      tl.set("#d-cur", { x: 120, y: 160 }, 0);
+      tl.set(".d-marq", { scaleX: 0.001, scaleY: 0.001 }, 0);
+
+      /* Sticky notes: land, hold, peel off. */
+      const note = (id, tin, tout, tilt) => {
+        tl.fromTo(id, { opacity: 0, scale: 1.12, rotation: tilt - 4 }, { opacity: 1, scale: 1, rotation: tilt, duration: 0.32, ease: "back.out(1.6)" }, tin);
+        tl.to(id, { opacity: 0, y: -120, x: -30, rotation: tilt - 10, duration: 0.26, ease: "power3.in" }, tout);
+      };
+      note("#d-note-1", 0.35, 2.7, -2.5);
+      note("#d-note-2", 2.85, 5.5, 1.5);
+      note("#d-note-3", 6.9, 9.4, -1.5);
+      note("#d-note-4", 10.55, 12.75, 2);
+      note("#d-note-5", 13.0, 16.05, -2);
+      note("#d-note-6", 16.3, 19.3, 1.5);
+
+      /* Shot 1: crosshair drags across the chart, flash. */
+      tl.set("#d-marq-chart", { opacity: 1 }, 0.1);
+      tl.to("#d-cur", { x: 860, y: 556, duration: 0.75, ease: "power2.inOut" }, 0.1);
+      tl.to("#d-marq-chart", { scaleX: 1, scaleY: 1, duration: 0.75, ease: "power2.inOut" }, 0.1);
+      tl.to("#d-marq-chart", { opacity: 0, duration: 0.08 }, 0.9);
+      tl.fromTo("#d-flash", { opacity: 0 }, { opacity: 0.35, duration: 0.06 }, 0.9);
+      tl.to("#d-flash", { opacity: 0, duration: 0.26, ease: "power2.out" }, 0.96);
+
+      /* Shot 2: the console error. */
+      tl.to("#d-cur", { x: 1030, y: 200, duration: 1.1, ease: "power2.inOut" }, 1.5);
+      tl.set("#d-marq-log", { opacity: 1 }, 2.9);
+      tl.to("#d-cur", { x: 1790, y: 540, duration: 0.95, ease: "power2.inOut" }, 2.9);
+      tl.to("#d-marq-log", { scaleX: 1, scaleY: 1, duration: 0.95, ease: "power2.inOut" }, 2.9);
+      tl.to("#d-marq-log", { opacity: 0, duration: 0.08 }, 3.9);
+      tl.to("#d-flash", { opacity: 0.35, duration: 0.06 }, 3.9);
+      tl.to("#d-flash", { opacity: 0, duration: 0.26, ease: "power2.out" }, 3.96);
+
+      /* Shot 3: click into the draft, paste: only the error arrives. */
+      tl.set("#d-cross", { opacity: 0 }, 4.25);
+      tl.set("#d-arrow", { opacity: 1 }, 4.25);
+      tl.to("#d-cur", { x: 1300, y: 728, duration: 0.85, ease: "power2.inOut" }, 4.3);
+      tl.set("#d-draft-lights", { opacity: 1 }, 5.2);
+      tl.set("#d-caret", { opacity: 1 }, 5.2);
+      tl.fromTo("#d-slot-log", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 5.95);
+      tl.set("#d-caret", { opacity: 0 }, 5.95);
+
+      /* Shot 4: push in on the draft: one image, an empty space where the chart should be. */
+      tl.to("#d-cam", { ...DRAFT, duration: 0.7, ease: "power2.inOut" }, 6.35);
+
+      /* Shot 5: to the menu bar; the Tray icon drops in. */
+      tl.to("#d-cam", { ...MENU, duration: 0.8, ease: "power2.inOut" }, 9.3);
+      tl.fromTo("#d-icon", { opacity: 0, y: -26 }, { opacity: 1, y: 3, duration: 0.24, ease: "power3.in" }, 10.25);
+      tl.to("#d-icon", { y: 0, duration: 0.3, ease: "back.out(3)" }, 10.49);
+
+      /* Shot 6: click the icon, the panel opens. */
+      tl.to("#d-cur", { x: 1458, y: 24, duration: 0.75, ease: "power2.inOut" }, 10.6);
+      tl.set("#d-icon-slot", { opacity: 1 }, 11.4);
+      tl.fromTo("#d-panel", { opacity: 0, scale: 0.96, transformOrigin: "152px 0px" }, { opacity: 1, scale: 1, duration: 0.25, ease: "power3.out" }, 11.42);
+      tl.fromTo(["#d-row-0", "#d-row-1", "#d-row-2", "#d-row-3"], { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out", stagger: 0.03 }, 11.48);
+      tl.to("#d-cam", { ...PANEL, duration: 0.7, ease: "power2.inOut" }, 11.65);
+
+      /* Shot 7: drag the chart row into the draft. */
+      tl.to("#d-cur", { x: 1400, y: 292, duration: 0.55, ease: "power2.inOut" }, 12.45);
+      tl.to("#d-row-1 .d-row-bg", { opacity: 1, duration: 0.12 }, 12.95);
+      tl.to("#d-row-1 .d-acts", { opacity: 1, duration: 0.12 }, 12.95);
+      tl.fromTo("#d-ghost", { opacity: 0, x: 1400 - 70, y: 292 - 50, scale: 0.6 }, { opacity: 0.92, scale: 1, duration: 0.2, ease: "power3.out" }, 13.3);
+      tl.to("#d-cam", { ...IDENT, duration: 0.7, ease: "power2.inOut" }, 13.35);
+      tl.to("#d-cur", { x: 1160, y: 900, duration: 1.05, ease: "power2.inOut" }, 13.55);
+      tl.to("#d-ghost", { x: 1160 - 70, y: 900 - 50, duration: 1.05, ease: "power2.inOut" }, 13.55);
+      tl.to("#d-ghost", { opacity: 0, scale: 0.9, duration: 0.12 }, 14.62);
+      tl.fromTo("#d-slot-chart", { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 14.62);
+      tl.to(["#d-row-1 .d-row-bg", "#d-row-1 .d-acts"], { opacity: 0, duration: 0.12 }, 14.7);
+
+      /* Shot 8: swipe the oldest row away, then undo. */
+      tl.to("#d-cam", { ...PANEL, duration: 0.7, ease: "power2.inOut" }, 15.2);
+      tl.to("#d-cur", { x: 1640, y: 506, duration: 0.6, ease: "power2.inOut" }, 15.5);
+      tl.to(["#d-row-3 .d-row-bg", "#d-row-3 .d-acts"], { opacity: 1, duration: 0.12 }, 16.1);
+      tl.to("#d-row-3", { x: -560, opacity: 0, duration: 0.32, ease: "power2.in" }, 16.45);
+      tl.to("#d-count-4", { opacity: 0, duration: 0.1 }, 16.75);
+      tl.to("#d-count-3", { opacity: 1, duration: 0.1 }, 16.75);
+      tl.fromTo("#d-undo", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out" }, 16.85);
+      tl.to("#d-cur", { x: 1768, y: 506, duration: 0.6, ease: "power2.inOut" }, 17.45);
+      tl.to("#d-undo", { opacity: 0, duration: 0.12 }, 18.2);
+      tl.set(["#d-row-3 .d-row-bg", "#d-row-3 .d-acts"], { opacity: 0 }, 18.2);
+      tl.set("#d-row-3", { x: -40 }, 18.29);
+      tl.to("#d-row-3", { x: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 18.3);
+      tl.to("#d-count-3", { opacity: 0, duration: 0.1 }, 18.3);
+      tl.to("#d-count-4", { opacity: 1, duration: 0.1 }, 18.3);
+
+      /* Shot 9: back to the whole screen; the cursor leaves. */
+      tl.to("#d-cur", { x: 1700, y: 1160, duration: 0.8, ease: "power2.in" }, 19.4);
+      tl.to("#d-cam", { ...IDENT, duration: 0.8, ease: "power2.inOut" }, 19.5);
+      tl.set("#d-cur", { opacity: 0 }, 20.3);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["desktop"] = tl;
+    })();
+  </script>
+</template>

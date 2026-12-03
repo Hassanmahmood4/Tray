@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "compositions/desk.html"
+        ],
+        "createdAt": "2026-12-03T11:28:28.743Z",
+        "reason": "Claude: #k-appicon starts at opacity 0 and the GSAP timeline animates it to 1 at 8.45s; rendered frames at 31.5s and 32.75s show the icon"
+      }
+    ]
+  }
+}
