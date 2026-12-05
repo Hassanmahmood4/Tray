@@ -1,131 +1,87 @@
 import { ShotView } from "@/components/hero/mac-screen";
-import { SHOTS } from "@/components/hero/fake-shots";
-import { Desk } from "@/components/panel/desk";
-import { PanelHeader } from "@/components/panel/panel-parts";
-import { material, P, relativeTime, rowY, T } from "@/components/panel/panel-theme";
-import { OLDER_ITEMS } from "@/components/try/use-tray-demo";
-import { ARRIVALS, CARDS, PANEL, POSES, ROWS, SLOT_LARGE, toTransform, type Pose } from "@/components/story/story-data";
+import { LIFT, POSES, STAGE_ASPECT, TILE_ASPECT, TILE_W, TILES, type Pose, type TileId } from "@/components/story/story-data";
 
 /*
-  The story's visual, on the same piece of Mac desktop as the live panel:
-  the Tray panel, open and empty at first; screenshots drop into its list one by one.
-  Pinned on desktop, GSAP animates the elements marked with js-* classes.
-  On mobile and with reduced motion, `frame` renders a static end state per step.
+  Screenshot tiles on the aluminum. Pinned on desktop, GSAP moves the elements
+  marked with js-* classes. On mobile and with reduced motion, `frame` renders
+  the end state of one story step instead.
 */
-export type StageFrame = 0 | 1;
+export type StageFrame = 0 | 1 | 2;
 
-const STATIC_POSES: Record<StageFrame, Record<string, Pose>> = {
-  0: { a: POSES.above, b: POSES.above, c: POSES.above },
-  1: { a: POSES.row2, b: POSES.row1, c: POSES.row0 },
+const STATIC: Record<StageFrame, Record<TileId, Pose>> = {
+  0: { ...POSES.replaced, a: POSES.pushed },
+  1: POSES.stack,
+  2: { ...POSES.fan, a: { ...POSES.fan.a, y: POSES.fan.a.y + LIFT.y, scale: LIFT.scale } },
 };
 
-// Every row in its final place, top to bottom: C, B, A, then the older ones.
-// `arrive` is the order each one lands in the tray (the oldest first, C last).
-const LIST = [
-  ...ROWS.map((row, i) => ({ key: row.card, kind: row.kind, when: row.when, arrive: ARRIVALS.length - 1 - i, thumb: false })),
-  ...OLDER_ITEMS.map((item, j) => ({
-    key: String(item.id),
-    kind: item.kind,
-    when: relativeTime(item.takenAt, 0),
-    arrive: OLDER_ITEMS.length - 1 - j,
-    thumb: true,
-  })),
-];
+const show = (on: boolean) => ({ opacity: on ? 1 : 0 });
 
-export function StoryStage({ frame, count }: { frame?: StageFrame; count: number }) {
+export function StoryStage({ frame, label }: { frame?: StageFrame; label?: string }) {
   const isStatic = frame !== undefined;
-  // Static frames: frame 0 is the empty tray, frame 1 the full list.
-  const filled = frame === 1;
-  const staticStyle = (shown: boolean) => (isStatic ? { opacity: shown ? 1 : 0 } : {});
+  // Text that only shows in some steps: GSAP fades it when pinned.
+  const only = (f: StageFrame) => (isStatic ? show(frame === f) : { opacity: 0 });
 
   return (
-    <Desk>
-      {/* Tray panel chrome, as in the list design */}
-      <div
-        className="js-chrome absolute"
-        style={{
-          left: PANEL.x,
-          top: PANEL.y,
-          width: PANEL.w,
-          height: PANEL.h,
-          padding: P.pad,
-          borderRadius: P.radius,
-          ...material(),
-          color: T.text,
-        }}
-      >
-        <PanelHeader count={count} />
-        {/* Empty until the first screenshot lands */}
-        <div
-          className="js-empty absolute inset-x-0 flex flex-col items-center gap-1 text-center"
-          style={{ top: P.pad + P.headerH + 120, ...staticStyle(!filled) }}
-        >
-          <span className="text-[13px] font-semibold">Nothing here yet</span>
-          <span className="text-[12px]" style={{ color: T.sub }}>
-            Take a screenshot and it lands here.
-          </span>
-        </div>
+    <div className="relative w-full" style={{ aspectRatio: STAGE_ASPECT }}>
+      {label && (
+        <p className="absolute top-[10%] left-1/2 -translate-x-1/2 text-base font-medium text-space-gray" aria-hidden="true">
+          {label}
+        </p>
+      )}
 
-        {/* The list, clipped like the live one. Each new screenshot lands in the top row, so the
-            whole list moves down one row per arrival; GSAP moves .js-list and fades rows in. */}
-        <div className="absolute overflow-hidden" style={{ left: 0, right: 0, top: P.pad + P.headerH, height: P.listMaxH }}>
-          <div className="js-list absolute inset-0">
-            {LIST.map((row, f) => (
-              <div
-                key={row.key}
-                className={`js-arrive-${row.arrive} absolute flex items-center gap-3`}
-                style={{ left: P.pad + P.thumbInset, top: rowY(f) - P.pad - P.headerH, height: P.rowH, ...staticStyle(filled) }}
-              >
-                {row.thumb ? (
-                  <span
-                    className="shrink-0 overflow-hidden"
-                    style={{ width: P.thumbW, height: P.thumbH, borderRadius: P.thumbRadius, boxShadow: `0 0 0 0.5px ${T.border}` }}
-                  >
-                    <ShotView kind={row.kind} crop />
-                  </span>
-                ) : (
-                  // A, B and C: the thumbnail is the card GSAP moves into this gap.
-                  <span className="shrink-0" style={{ width: P.thumbW }} />
-                )}
-                <span className="flex flex-col gap-0.5">
-                  <span className="text-[13px] font-medium">{row.when}</span>
-                  <span className="text-[11px] tabular-nums" style={{ color: T.sub }}>
-                    {SHOTS[row.kind].size}
-                  </span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Screenshot cards */}
-      {CARDS.map((card) => {
-        const pose = isStatic ? STATIC_POSES[frame][card.id] : undefined;
+      {TILES.map((t) => {
+        const p = isStatic ? STATIC[frame][t.id] : undefined;
+        const lifted = frame === 2 && t.id === "a";
         return (
           <div
-            key={card.id}
-            className={`js-card-${card.id} absolute overflow-hidden`}
-            style={{
-              left: SLOT_LARGE.x,
-              top: SLOT_LARGE.y,
-              width: SLOT_LARGE.w,
-              height: SLOT_LARGE.h,
-              // About 5pt once scaled down to a thumbnail
-              borderRadius: 20,
-              boxShadow: `0 0 0 2px ${T.border}, 0 12px 32px rgba(0,0,0,0.22)`,
-              ...(pose ? { transform: toTransform(pose), opacity: pose.opacity } : { opacity: 0 }),
-            }}
+            key={t.id}
+            className={`js-track-${t.id} pointer-events-none absolute inset-0`}
+            style={p ? { transform: `translate(${p.x}%, ${p.y}%)` } : { opacity: 0 }}
           >
             <div
-              className={`js-inner-${card.id} h-full w-full`}
-              style={pose ? { transform: `scale(${pose.inner.scaleX}, ${pose.inner.scaleY})` } : undefined}
+              className={`js-tile-${t.id} absolute top-1/2 left-1/2`}
+              style={{ width: `${TILE_W}%`, aspectRatio: TILE_ASPECT, translate: "-50% -50%", ...(p ? { transform: `scale(${p.scale})` } : {}) }}
             >
-              <ShotView kind={card.kind} crop />
+              {/* The screenshot */}
+              <div
+                className={`js-face-${t.id} absolute inset-0 overflow-hidden rounded-[10px] bg-paper shadow-[0_0_0_1px_rgb(36_38_42/0.14),0_1px_2px_rgb(36_38_42/0.12),0_18px_36px_-16px_rgb(36_38_42/0.5)]`}
+                style={p ? show(!p.replaced) : undefined}
+              >
+                <ShotView kind={t.kind} crop />
+              </div>
+              {/* Once replaced, only a faint outline is left */}
+              <div
+                className={`js-outline-${t.id} absolute inset-0 rounded-[10px] border border-dashed border-space-gray/45`}
+                style={p ? show(p.replaced) : { opacity: 0 }}
+              />
+              {t.id === "a" && (
+                <>
+                  <div className="js-ring absolute -inset-[3px] rounded-[13px] ring-[5px] ring-ink-blue" style={isStatic ? show(lifted) : { opacity: 0 }} />
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="js-pointer absolute right-[12%] bottom-[-14%] w-[14%]"
+                    style={isStatic ? show(lifted) : { opacity: 0 }}
+                    aria-hidden="true"
+                  >
+                    <path d="M5 3l14 8-6 1.5L10 19z" fill="#24262A" stroke="#FFFFFF" strokeWidth="1.4" strokeLinejoin="round" />
+                  </svg>
+                </>
+              )}
             </div>
           </div>
         );
       })}
-    </Desk>
+
+      {/* Step one: how many were lost */}
+      <p className="js-replaced absolute top-[88%] left-1/2 -translate-x-1/2 text-sm text-space-gray" style={only(0)} aria-hidden="true">
+        2 replaced
+      </p>
+      {/* Step two: the ages under the stack */}
+      <p className="js-ages absolute top-[88%] left-1/2 flex -translate-x-1/2 gap-5 text-sm whitespace-nowrap text-space-gray" style={only(1)} aria-hidden="true">
+        {[...TILES].reverse().map((t) => (
+          <span key={t.id}>{t.age}</span>
+        ))}
+      </p>
+    </div>
   );
 }
