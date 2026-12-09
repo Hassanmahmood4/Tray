@@ -46,6 +46,15 @@ final class PanelModel: ObservableObject {
     @Published private(set) var clearingIDs: Set<UUID> = []
     @Published private(set) var undoBatch: UndoBatch?
     @Published private(set) var scrollRequest: ScrollRequest?
+    /// The screenshot shown in the large preview beside the panel.
+    @Published private(set) var previewID: UUID?
+
+    /// Each row's thumbnail frame in the hosting view, so the preview can grow out of it.
+    var thumbnailFrames: [UUID: CGRect] = [:]
+    /// Opens the preview for an item, or switches it when already open.
+    var onShowPreview: ((UUID) -> Void)?
+    /// Closes the preview; true sends it back into its thumbnail.
+    var onHidePreview: ((UUID, Bool) -> Void)?
 
     /// The panel's frame in the hosting view, for telling clicks inside from outside.
     var contentFrame: CGRect = .zero
@@ -97,11 +106,13 @@ final class PanelModel: ObservableObject {
     }
 
     func didClose() {
+        closePreview(animated: false)
         selection = nil
         resetSwipe()
     }
 
     func showSettings() {
+        closePreview(animated: false)
         settings.refreshLaunchAtLogin()
         withAnimation(motion) { mode = .settings }
     }
@@ -119,6 +130,30 @@ final class PanelModel: ObservableObject {
             guard let self, self.freshID == item.id else { return }
             withAnimation(.easeOut(duration: 0.3)) { self.freshID = nil }
         }
+    }
+
+    // MARK: Preview
+
+    /// A click on a row: opens its preview, closes it if it is the one showing,
+    /// or switches the preview to it.
+    func togglePreview(_ id: UUID) {
+        if previewID == id {
+            closePreview()
+        } else {
+            showPreview(id)
+        }
+    }
+
+    func showPreview(_ id: UUID) {
+        guard store.item(id) != nil else { return }
+        previewID = id
+        onShowPreview?(id)
+    }
+
+    func closePreview(animated: Bool = true) {
+        guard let id = previewID else { return }
+        previewID = nil
+        onHidePreview?(id, animated)
     }
 
     // MARK: Copy and pin
@@ -159,6 +194,7 @@ final class PanelModel: ObservableObject {
     func delete(_ ids: Set<UUID>) {
         guard !ids.isEmpty else { return }
         commitUndo()
+        if let id = previewID, ids.contains(id) { closePreview(animated: false) }
 
         if let selected = selection, ids.contains(selected) {
             selection = neighbor(of: selected, skipping: ids)
@@ -330,7 +366,9 @@ final class PanelModel: ObservableObject {
         let key = event.charactersIgnoringModifiers?.lowercased() ?? ""
 
         if event.keyCode == 53 { // Esc
-            if mode == .settings { showList() } else { onClose?() }
+            if previewID != nil {
+                closePreview()
+            } else if mode == .settings { showList() } else { onClose?() }
             return true
         }
 
@@ -370,6 +408,13 @@ final class PanelModel: ObservableObject {
         case 36, 76: // Return, Enter
             if let id = selection { copy(id) }
             return true
+        case 49: // Space, like Quick Look in Finder
+            if previewID != nil {
+                closePreview()
+            } else if let id = selection {
+                showPreview(id)
+            }
+            return true
         default:
             break
         }
@@ -393,5 +438,7 @@ final class PanelModel: ObservableObject {
         }
         selection = items[next].id
         scrollRequest = ScrollRequest(id: items[next].id, anchor: nil)
+        // With the preview open, the arrows page through screenshots.
+        if previewID != nil, previewID != items[next].id { showPreview(items[next].id) }
     }
 }
