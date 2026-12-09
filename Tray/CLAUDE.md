@@ -44,10 +44,6 @@ When a user takes a screenshot to the clipboard (Cmd+Ctrl+Shift+4, or Cmd+Shift+
 ### Interactions
 - Hover a row: it highlights like a menu item and shows small buttons on its right: Pin, Copy and Delete. Up and Down move between rows; Delete removes, P pins, Cmd+C copies.
 - Click Copy: puts the image back on the clipboard. The copy icon briefly becomes a checkmark.
-- Click a row (or press Space on a focused row): opens a large preview of the screenshot in its own window beside the panel, on the side with more room, level with the row, at the screenshot's own size or up to about 60% of the screen. The row stays highlighted while its preview is open.
-  - Closes on: clicking the preview, clicking the same row again, Space, or Esc (the first Esc closes only the preview; the next closes the panel). It also closes when the panel closes or the screenshot is deleted.
-  - Clicking another row, or Up and Down, switches the preview to that screenshot in place.
-  - Dragging the preview shares the image like dragging a row.
 - Drag a row out of the panel into any app (Slack, Figma, Mail, Finder): shares the image as a file or image. Dragging never deletes: wherever the drop lands, the screenshot stays in Tray and no Undo bar appears.
 - Delete, two ways (plus Delete or Backspace on a focused row):
   - Swipe a row sideways inside the panel (primary gesture).
@@ -89,7 +85,6 @@ All animations use springs, not linear timing, and stay under 0.4s. House spring
 - Drag start: the system drag image (the thumbnail) follows the pointer; the row stays in place, faded, with a faint outline. When the drag ends, wherever it lands, the row returns to full strength.
 - Swipe delete: the card follows the pointer and fades; past the threshold it flies off, and the remaining cards close the gap with a spring.
 - Undo bar: slides up from the bottom; on undo the card springs back into its place.
-- Preview: opens out of the row's thumbnail with a genie effect, like a window leaving the Dock, about 0.36s, and goes back into it on close, about 0.28s. Built with Core Animation (the image is split into columns, each mapped onto a quadrilateral along the genie curve), since there is no public genie API. If the row is scrolled out of view, or with Reduce Motion, it fades instead.
 - Clear All: cards fade out in sequence from last to first, about 30ms apart.
 - Empty state: outline tray icon with "Nothing here yet" and "Take a screenshot and it lands here.", the icon bobs once when the panel opens.
 

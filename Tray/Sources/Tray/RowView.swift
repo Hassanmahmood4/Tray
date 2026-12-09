@@ -13,7 +13,6 @@ struct RowView: View {
     static let height: CGFloat = 64
 
     private var isSelected: Bool { model.selection == item.id }
-    private var isPreviewed: Bool { model.previewID == item.id }
     private var isFresh: Bool { model.freshID == item.id }
     private var isDragging: Bool { model.draggingID == item.id }
     private var isClearing: Bool { model.clearingIDs.contains(item.id) }
@@ -52,7 +51,7 @@ struct RowView: View {
         .frame(height: Self.height)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(Color.primary.opacity((isSelected || isPreviewed) && !isDragging ? 0.09 : 0))
+                .fill(Color.primary.opacity(isSelected && !isDragging ? 0.09 : 0))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -76,7 +75,6 @@ struct RowView: View {
                 model.selection = nil
             }
         }
-        .onTapGesture { model.togglePreview(item.id) }
         .gesture(
             DragGesture(minimumDistance: 4)
                 .onChanged { _ in model.beginDrag(item.id) }
@@ -84,7 +82,6 @@ struct RowView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityAction { model.togglePreview(item.id) }
         .accessibilityAction(named: "Copy") { model.copy(item.id) }
         .accessibilityAction(named: item.pinned ? "Unpin" : "Pin") { model.togglePin(item.id) }
         .accessibilityAction(named: "Delete") { model.delete([item.id]) }
@@ -102,11 +99,6 @@ struct RowView: View {
             }
         }
         .frame(width: 72, height: 48)
-        .onGeometryChange(for: CGRect.self) { proxy in
-            proxy.frame(in: .global)
-        } action: { frame in
-            model.thumbnailFrames[item.id] = frame
-        }
         .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 5, style: .continuous)

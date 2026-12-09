@@ -17,8 +17,6 @@ final class PanelController {
     private let hostingView: NSHostingView<PanelView>
     private let model: PanelModel
     private let status: StatusItemController
-    private let preview = PreviewController()
-    private let store: Store
 
     private var monitors: [Any] = []
     private var workspaceObserver: NSObjectProtocol?
@@ -29,7 +27,6 @@ final class PanelController {
     init(model: PanelModel, store: Store, settings: Settings, thumbnails: ThumbnailCache, status: StatusItemController) {
         self.model = model
         self.status = status
-        self.store = store
 
         let size = Self.windowSize
         panel = TrayPanel(
@@ -57,12 +54,6 @@ final class PanelController {
 
         model.dragOut.hostView = hostingView
         model.onClose = { [weak self] in self?.close() }
-        model.onShowPreview = { [weak self] id in self?.showPreview(id) }
-        model.onHidePreview = { [weak self] id, animated in
-            guard let self else { return }
-            self.preview.close(thumbnail: animated ? self.thumbnailOnScreen(id) : nil, reduceMotion: self.model.reduceMotion)
-        }
-        preview.onClick = { [weak model] in model?.closePreview() }
 
         // Switching apps closes the panel, like a menu.
         workspaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
@@ -118,31 +109,6 @@ final class PanelController {
         }
         closeWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.16, execute: work)
-    }
-
-    // MARK: Preview
-
-    private func showPreview(_ id: UUID) {
-        guard let item = store.item(id), let screen = panel.screen ?? NSScreen.main else { return }
-        let panelFrame = panel.convertToScreen(hostingView.convert(model.contentFrame, to: nil))
-        preview.show(
-            item: item,
-            fileURL: store.fileURL(for: item),
-            thumbnail: thumbnailOnScreen(id),
-            panel: panelFrame,
-            screen: screen,
-            reduceMotion: model.reduceMotion
-        )
-    }
-
-    /// The row's thumbnail in screen coordinates, or nil when it is scrolled out of view.
-    private func thumbnailOnScreen(_ id: UUID) -> NSRect? {
-        guard isVisible, let frame = model.thumbnailFrames[id] else { return nil }
-        let content = model.contentFrame
-        let listTop = content.minY + PanelView.headerHeight - 1
-        let listBottom = content.maxY - (model.undoBatch == nil ? 0 : PanelView.undoHeight)
-        guard frame.minY >= listTop, frame.maxY <= listBottom + 1 else { return nil }
-        return panel.convertToScreen(hostingView.convert(frame, to: nil))
     }
 
     /// Places the panel's top-left just under the icon, kept inside the screen.

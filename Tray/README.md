@@ -21,8 +21,7 @@ macOS asks to let Tray read the folder where screenshots are saved.
 
 Debug builds accept `--args -TrayOpenPanel list` (or `settings`) to open the panel
 on launch, and `-TrayDebugClick x,y` to click a point in the panel window (in points
-from its top-left) and log the result (separate several points with `;` to click
-them about a second apart), for testing clicks without touching the mouse. Logs use the subsystem `app.tray.mac`:
+from its top-left) and log the result, for testing clicks without touching the mouse. Logs use the subsystem `app.tray.mac`:
 
 ```sh
 /usr/bin/log stream --predicate 'subsystem == "app.tray.mac"' --info
@@ -82,4 +81,3 @@ Then rebuild `Resources/AppIcon.icns` from that PNG with `sips` and `iconutil`
 | `PanelModel.swift` | Selection, copy, pin, delete with Undo, swipe, drag, keyboard |
 | `PanelView.swift`, `RowView.swift`, `SettingsView.swift`, `EmptyStateView.swift` | SwiftUI views |
 | `DragOut.swift` | AppKit drag session that shares a screenshot as a file |
-| `PreviewController.swift` | The large preview beside the panel and its genie animation |

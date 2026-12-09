@@ -72,12 +72,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Development aid: `-TrayDebugClick x,y` clicks that point (top-left of the
         // panel window, in points) after the panel opens, through the normal event path.
-        // Several points separated by semicolons are clicked about a second apart.
         if let spec = UserDefaults.standard.string(forKey: "TrayDebugClick") {
-            for (index, point) in spec.split(separator: ";").enumerated() {
-                let parts = point.split(separator: ",").compactMap { Double($0) }
-                guard parts.count == 2 else { continue }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2 + Double(index) * 1.2) { [weak self] in
+            let parts = spec.split(separator: ",").compactMap { Double($0) }
+            if parts.count == 2 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
                     self?.panel.debugClick(atTopLeft: CGPoint(x: parts[0], y: parts[1]))
                 }
             }
